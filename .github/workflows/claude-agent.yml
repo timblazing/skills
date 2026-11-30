@@ -93,6 +93,17 @@ jobs:
           fi
           "$HOME/skills/install.sh"
 
+      # The runner's Node may be older than the repo pins (node:sqlite needs 22.5+), so use the repo's pin.
+      - name: Use the repo's Node version
+        if: hashFiles('.node-version', '.nvmrc') != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ${{ hashFiles('.node-version') != '' && '.node-version' || '.nvmrc' }}
+
+      - name: Install Bun
+        if: hashFiles('bun.lock', 'bun.lockb') != ''
+        uses: oven-sh/setup-bun@v2
+
       # pnpm/yarn ship through corepack; ubuntu-latest has Node but not pnpm on PATH.
       - name: Enable corepack
         run: corepack enable || true

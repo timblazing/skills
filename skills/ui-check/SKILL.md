@@ -47,13 +47,17 @@ export AGENT_BROWSER_SESSION="$(agent-browser session id --scope worktree --pref
 $SHOT http://localhost:3000/settings --phone --keep-open   # sets viewport + loads page, leaves it open
 agent-browser snapshot -i                                  # interactive refs only
 agent-browser click @e7                                    # e.g. open the dialog
-agent-browser screenshot '[role=dialog]' .ui-shots/settings-dialog-phone.png
+agent-browser screenshot '[role=dialog]' "$PWD/.ui-shots/settings-dialog-phone.png"
 agent-browser close
 ```
 
 If a later step needs real logins or extensions, switch to ui-qa's Helium mode.
 
 ## Rules
+
+- Give `agent-browser screenshot` an absolute path. It resolves relative paths from its daemon's working directory, not your shell's, and saves nowhere you'll find it without an error.
+- Other widths (a breakpoint between phone and desktop): `--size 1120x800`.
+- A site that 403s headless Chrome (ESPN does, for images and APIs): export `AGENT_BROWSER_USER_AGENT` set to a normal desktop Chrome UA before shooting.
 
 - Find the dev server URL from the project (`package.json` scripts, terminal output, `.env`), and only start a server if none is running — leave servers you didn't start alone.
 - Wait for real content: if a shot shows a spinner/skeleton, re-run with `--wait 2000`.

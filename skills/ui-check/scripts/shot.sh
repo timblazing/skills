@@ -1,12 +1,17 @@
 #!/usr/bin/env bash
 # Headless screenshot helper on top of agent-browser.
-# Usage: shot.sh <url> [--phone|--desktop|--both] [--dark] [--el <selector>] [--full]
+# Usage: shot.sh <url> [--phone|--desktop|--both] [--size <W>x<H>] [--dark] [--el <selector>] [--full]
 #                [--hidpi] [--name <base>] [--out <dir>] [--keep-open] [--wait <ms>] [--mac|--local]
 # Off macOS it shoots on the owner's Mac over SSH by default (UI_SHOT_MAC, default clayblasingame@mac).
 # Prints one saved PNG path per line.
 set -euo pipefail
 
 url="${1:?usage: shot.sh <url> [options]}"; shift
+case "$url" in
+  -h|--help) sed -n '2,5p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  -*) echo "shot.sh: the URL comes first (got $url); see --help" >&2; exit 2 ;;
+esac
+size=""
 mode=desktop dark=0 el="" full=0 hidpi=0 name="" out="" keep=0 wait_ms=800 where=auto
 # Options forwarded to the Mac (everything except where to shoot and where to save).
 orig=(); skip=0
@@ -20,6 +25,7 @@ while [[ $# -gt 0 ]]; do
     --desktop) mode=desktop ;;
     --both) mode=both ;;
     --dark) dark=1 ;;
+    --size) size="$2"; [[ "$size" =~ ^[0-9]+x[0-9]+$ ]] || { echo "--size wants WxH, e.g. 1120x800" >&2; exit 2; }; mode=custom; shift ;;
     --el) el="$2"; shift ;;
     --full) full=1 ;;
     --hidpi) hidpi=1 ;;
@@ -84,12 +90,15 @@ scale=1; [[ $hidpi == 1 ]] && scale=2
 
 capture() {
   local vp="$1" file="$out/$name-$1"
+  [[ $vp == custom ]] && file="$out/$name-$size"
   [[ -n "$el" ]] && file="$file-$(echo "$el" | sed -E 's#[^A-Za-z0-9]+#-#g; s#^-|-$##g' | cut -c1-30)"
   [[ $dark == 1 ]] && file="$file-dark"
   file="$file.png"
   if [[ $vp == phone ]]; then
     ab set device "iPhone 16"                      # mobile UA + touch
     ab set viewport 393 852 $(( hidpi == 1 ? 3 : 1 ))
+  elif [[ $vp == custom ]]; then
+    ab set viewport "${size%x*}" "${size#*x}" "$scale"
   else
     ab set viewport 1440 900 "$scale"
   fi
