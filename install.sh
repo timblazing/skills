@@ -108,10 +108,19 @@ for f in "$repo"/config/codex/agents/*.toml; do
   link "$f" "$HOME/.codex/agents/$(basename "$f")" config
 done
 
-# T3 Code workflows: ~/.t3/workflows is this repo's workflows/ folder, on any
-# machine that runs T3 Code. The server hot-reloads it.
+# T3 Code workflows: copy this repo's workflows/*.ts into ~/.t3/workflows on any
+# machine that runs T3 Code. Copies, not links: the server only hot-reloads on
+# writes inside that folder. Files are never deleted here, because removing a
+# version that still has unfinished runs retires those runs.
 if [[ -d "$HOME/.t3" ]]; then
-  link "$repo/workflows" "$HOME/.t3/workflows" workflows
+  wf="$HOME/.t3/workflows"
+  [[ -L "$wf" ]] && rm "$wf"
+  mkdir -p "$wf"
+  for f in "$repo"/workflows/*.ts; do
+    if ! cmp -s "$f" "$wf/$(basename "$f")"; then
+      cp "$f" "$wf/" && echo "  copied workflow $(basename "$f")"
+    fi
+  done
 fi
 
 echo "done: $(find "$repo/skills" -mindepth 2 -name SKILL.md | wc -l | tr -d ' ') skills in repo"

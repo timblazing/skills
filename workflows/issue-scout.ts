@@ -1,12 +1,13 @@
 // issue-scout: read-only pilot from timblazing/proj#374.
 // investigate -> independent assessment on the other model -> owner decision -> end.
-// Writes nothing: no file edits, no GitHub comments, no PRs. Start it by hand:
+// Agents write nothing. The workflow's only write: on Clarify, one issue comment with the open
+// questions and the reviewer's concerns (status marker needs-input). Start it by hand:
 //   t3 workflow start issue-scout --input '{"url":"https://github.com/timblazing/proj/issues/374"}' --key issue/timblazing/proj/374/
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-const { workflow, step, agent, ask, stop, title, subject, tags } = T3;
+const { workflow, step, agent, ask, stop, title, subject, tags, issues } = T3;
 
 const Payload = Schema.Struct({ url: Schema.String });
 
@@ -52,7 +53,7 @@ const ISSUE_URL = /^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)\/issues\/(\d+)$/
 workflow(
   "issue-scout",
   {
-    version: 1,
+    version: 2,
     payload: Payload,
     concurrency: 2,
     asks: { decision: "Go ahead with this issue?" },
@@ -117,23 +118,48 @@ workflow(
     const f = investigate.value;
     const verdict = assessment ? assessment.verdict : `unavailable (${assess.outcome === "failed" ? assess.reason : ""})`;
 
+    const list = (xs) => xs.map((x, i) => `${i + 1}. ${x}`).join("\n");
+    const report = [
+      `**${ref}** · ${f.size} · risk ${f.risk} · reviewer: ${verdict}`,
+      "",
+      f.summary,
+      "",
+      `**Approach:** ${f.approach}`,
+      f.openQuestions.length ? `\n**Decisions needed:**\n${list(f.openQuestions)}` : "",
+      assessment && assessment.concerns.length ? `\n**Reviewer concerns:**\n${list(assessment.concerns)}` : "",
+      assessment && assessment.alternative ? `\n**Reviewer alternative:** ${assessment.alternative}` : "",
+    ].join("\n");
+
     const answer = yield* ask("decision", {
       kind: "decision",
-      title: `${ref}: ${f.size}, risk ${f.risk}, reviewer ${verdict}. ${f.summary}`.slice(0, 500),
-      data: { findings: f, assessment },
+      title: `${ref}: ${f.size}, risk ${f.risk}, reviewer ${verdict}`,
+      data: { report, findings: f, assessment },
       links: [{ label: ref, url: payload.url }],
       choices: [
         { value: "Proceed", description: "The plan is right. (Pilot: ends here; you start the work.)" },
-        { value: "Clarify", description: "The issue needs a decision first. Say what.", requireReason: true },
+        { value: "Clarify", description: "Needs decisions first: posts the report on the issue as needs-input.", requireReason: true },
         { value: "Stop", description: "Don't do this issue." },
       ],
       timeout: "7 days",
     });
 
     if (Option.isNone(answer)) return yield* stop("no decision within 7 days");
+
+    if (answer.value.choice === "Clarify") {
+      const note = answer.value.reason ? `**Owner:** ${answer.value.reason}\n\n` : "";
+      yield* step(
+        "comment",
+        { returns: Schema.Void },
+        issues.comment(
+          { project: target.project, url: payload.url },
+          `Scout run (T3 workflow \`issue-scout\`): needs decisions before it's agent-ready.\n\n${note}${report}\n<!-- proj-agent: needs-input -->`,
+        ),
+      );
+    }
     return {
       decision: answer.value.choice,
       reason: answer.value.reason ?? null,
+      report,
       findings: f,
       assessment,
     };
