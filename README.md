@@ -4,13 +4,16 @@ The agent skills I actually use, kept in one place so every machine I work on (M
 
 ## Skills
 
-Cloudflare skills are grouped under `skills/cloudflare/` in the repository to
+Cloudflare skills are grouped under `skills/cloudflare/`, and the homelab's
+`arcane` and `beszel` under `skills/homelab/`, in the repository to
 keep the source tree manageable. The installer links each skill by its folder
 name into the top level of both `~/.agents/skills` and `~/.claude/skills`, where
 the agents discover them.
 
 | Skill | What it does | Source |
 | --- | --- | --- |
+| [arcane](skills/homelab/arcane) | Read-only Arcane checks (containers, ports, updates, jobs) across the homelab's Docker hosts; credentials from Infisical | mine, moved from the retired homelab repo |
+| [beszel](skills/homelab/beszel) | Read-only Beszel checks (hardware, disks, S.M.A.R.T., ZFS, systemd) for every homelab host; credentials from Infisical | mine, moved from the retired homelab repo |
 | [agent-browser](skills/agent-browser) | Browser automation CLI for agents | [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser) (Apache-2.0) |
 | [frontend-design](skills/frontend-design) | Distinctive, intentional visual design | [anthropics/skills](https://github.com/anthropics/skills) (Apache-2.0, see LICENSE.txt) |
 | [design-taste-frontend](skills/design-taste-frontend) | Research-led art direction, page composition and real-browser critique | tasteskill v2 |
