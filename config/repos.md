@@ -1,6 +1,6 @@
 # Repos
 
-My repo pointers, all under github.com/timblazing. proj's MCP `projects_list` lists registered projects; this map also includes supporting repos such as skills and homelab. On the Mac each repo is at `~/DEV/github/<repo>` unless the table says otherwise, and T3 Code has its own project registry. If a repo isn't checked out on this machine, clone it to that path with `gh repo clone timblazing/<repo>`.
+My repo pointers, all under github.com/timblazing. proj's MCP `projects_list` lists registered projects; this map also includes supporting repos such as skills. The homelab's reference lives in proj, at `docs/reference/homelab/`. On the Mac each repo is at `~/DEV/github/<repo>` unless the table says otherwise, and T3 Code has its own project registry. If a repo isn't checked out on this machine, clone it to that path with `gh repo clone timblazing/<repo>`.
 
 Before changing a repo, read its `AGENTS.md`, and prove the change with its `verify` skill or its AGENTS.md commands.
 
@@ -18,6 +18,6 @@ On anton, the installed skills source is `~/.local/share/agent-skills` (resolve 
 | picks | Jacob Hays' static site (Cloudflare Pages) | |
 | scores | NFL and NBA scores app, web and iOS (ESPN API) | |
 | sleeper-fantasy | Sleeper fantasy football dashboard | `~/DEV/github/sleeper-fantasy-dashboard` |
-| homelab | Homelab infrastructure docs (Fumadocs) | |
+| homelab | Retired: its docs moved to proj's `docs/reference/homelab/`; archived | |
 
 Keep pointers for repos used by shared workflows, even when they are not registered proj projects. Update paths when checkouts move; remove a row when the repo is no longer used.
