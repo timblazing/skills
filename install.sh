@@ -108,4 +108,10 @@ for f in "$repo"/config/codex/agents/*.toml; do
   link "$f" "$HOME/.codex/agents/$(basename "$f")" config
 done
 
+# T3 Code workflows: ~/.t3/workflows is this repo's workflows/ folder, on any
+# machine that runs T3 Code. The server hot-reloads it.
+if [[ -d "$HOME/.t3" ]]; then
+  link "$repo/workflows" "$HOME/.t3/workflows" workflows
+fi
+
 echo "done: $(find "$repo/skills" -mindepth 2 -name SKILL.md | wc -l | tr -d ' ') skills in repo"

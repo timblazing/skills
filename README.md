@@ -82,6 +82,8 @@ It also installs the steering files below. Edit them in the repo, then commit an
 You can re-run it any time. Anything already at one of those paths gets moved
 to `~/.agents/backups/` rather than deleted.
 
+`install.sh` also links `~/.t3/workflows` to [`workflows/`](workflows) on any machine with T3 Code, so T3 Code's durable Workflows (Labs) run from this repo and hot-reload on `git pull`. Author them with the vendored [t3-workflows](skills/workflow/t3-workflows) skill; bump a workflow's `version` instead of editing one that has unfinished runs.
+
 To leave a skill off one machine (for example `open-pencil` on a headless server), list it in `~/.config/agent-skills/skip`:
 
 ```sh
