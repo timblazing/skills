@@ -93,6 +93,8 @@ to `~/.agents/backups/` rather than deleted.
 
 `install.sh` also copies [`workflows/`](workflows) into `~/.t3/workflows` on any machine with T3 Code, so T3 Code's durable Workflows (Labs) run from this repo and the server hot-reloads them. It copies rather than links, because the server only notices writes inside that folder. It never deletes a file there. Author them with the vendored [t3-workflows](skills/workflow/t3-workflows) skill; bump a workflow's `version` instead of editing one that has unfinished runs.
 
+On those same T3 machines (never in CI) it also schedules [`bin/sweep-merged-branches`](bin/sweep-merged-branches) daily at 09:37: a LaunchAgent (`dev.timblazing.sweep-merged-branches`, log in `/tmp/sweep-merged-branches.log`) on the Mac, a systemd user timer (`sweep-merged-branches.timer`) on Linux. T3 removes a thread's worktree when its PR merges but keeps the branch; the sweep deletes local branches in `~/DEV/github/*` and every T3 project's repo that aren't checked out, have no open PR, and are already in `origin`'s default branch or are exactly a merged PR's head. It also removes Claude Code's `.claude/worktrees/agent-*` worktrees once they're clean and merged. T3's own worktrees stay T3's job (Settings → Storage). `--dry-run` lists what it would delete.
+
 To leave a skill off one machine (for example `open-pencil` on a headless server), list it in `~/.config/agent-skills/skip`:
 
 ```sh

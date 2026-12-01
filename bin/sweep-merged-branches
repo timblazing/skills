@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""Delete local branches (and Claude Code agent worktrees) whose work has landed.
+
+T3 Code removes a thread's worktree when its PR merges (Settings -> Storage), but
+leaves the branch, and it never touches Claude Code's own .claude/worktrees/agent-*
+worktrees. This sweeps both, on every repo under ~/DEV/github and every repo with
+a T3 worktree. install.sh schedules it daily (launchd on the Mac, a systemd user
+timer on Linux).
+
+A branch is deleted only when it isn't the default branch, isn't checked out in
+any worktree, has no open PR, and its tip is either already in origin's default
+branch or is exactly the head of a merged PR (squash merges). A Claude agent
+worktree is removed only when it has no changes at all and its HEAD passes the
+same test. T3's own worktrees (~/.t3/worktrees) are left to T3.
+
+  sweep-merged-branches            delete
+  sweep-merged-branches --dry-run  print what it would delete
+"""
+import glob
+import json
+import os
+import subprocess
+import sys
+
+DRY = "--dry-run" in sys.argv
+HOME = os.path.expanduser("~")
+ENV = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GH_PROMPT_DISABLED": "1"}
+
+
+def run(args, cwd, timeout=120):
+    """stdout of a command, or None when it fails."""
+    try:
+        r = subprocess.run(args, cwd=cwd, env=ENV, capture_output=True, text=True, timeout=timeout)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return r.stdout if r.returncode == 0 else None
+
+
+def repos():
+    """Main checkouts: ~/DEV/github/* plus the repo behind every T3 worktree, deduped by git dir."""
+    seen, out = set(), []
+    candidates = glob.glob(f"{HOME}/DEV/github/*/") + glob.glob(f"{HOME}/.t3/worktrees/*/*/")
+    for path in candidates:
+        common = run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], path)
+        if not common:
+            continue
+        common = os.path.realpath(common.strip())
+        if common in seen or os.path.basename(common) != ".git":
+            continue
+        seen.add(common)
+        out.append(os.path.dirname(common))
+    return sorted(out)
+
+
+def worktrees(repo):
+    """(path, head, branch) for every worktree; branch is None when detached."""
+    out, cur = [], {}
+    for line in (run(["git", "worktree", "list", "--porcelain"], repo) or "").splitlines() + [""]:
+        if not line:
+            if cur:
+                out.append((cur.get("worktree"), cur.get("HEAD"), cur.get("branch", "").removeprefix("refs/heads/") or None))
+            cur = {}
+            continue
+        key, _, value = line.partition(" ")
+        cur[key] = value
+    return out
+
+
+def gh_prs(repo, state):
+    raw = run(["gh", "pr", "list", "--state", state, "--limit", "1000", "--json", "headRefName,headRefOid"], repo)
+    return json.loads(raw) if raw else None
+
+
+def sweep(repo):
+    if run(["git", "fetch", "--prune", "--quiet", "origin"], repo) is None:
+        print(f"{repo}: fetch failed, skipped")
+        return
+    run(["git", "worktree", "prune"], repo)
+    default = (run(["git", "symbolic-ref", "--short", "refs/remotes/origin/HEAD"], repo) or "").strip()
+    if not default:
+        return
+    default_branch = default.removeprefix("origin/")
+    merged = gh_prs(repo, "merged")
+    opened = gh_prs(repo, "open")
+    if merged is None or opened is None:
+        merged, opened = [], None  # no GitHub answer: only branches already in the default branch count
+    merged_heads = {(p["headRefName"], p["headRefOid"]) for p in merged}
+    open_names = {p["headRefName"] for p in opened or []}
+
+    def landed(branch, sha):
+        if branch in open_names:
+            return False
+        return in_default(sha) or (branch, sha) in merged_heads
+
+    def in_default(sha):
+        return run(["git", "merge-base", "--is-ancestor", sha, default], repo) is not None
+
+    trees = worktrees(repo)
+    for path, head, branch in trees[1:]:
+        if "/.claude/worktrees/agent-" not in (path or "") or not head:
+            continue
+        if run(["git", "status", "--porcelain"], path) != "" or not landed(branch, head):
+            continue
+        print(f"{repo}: {'would remove' if DRY else 'removing'} worktree {path}")
+        if not DRY and run(["git", "worktree", "remove", path], repo) is not None:
+            trees = [t for t in trees if t[0] != path]
+
+    checked_out = {b for _, _, b in trees if b}
+    refs = run(["git", "for-each-ref", "refs/heads", "--format=%(refname:short) %(objectname)"], repo) or ""
+    for line in refs.splitlines():
+        branch, sha = line.split(" ", 1)
+        if branch == default_branch or branch in checked_out or not landed(branch, sha):
+            continue
+        print(f"{repo}: {'would delete' if DRY else 'deleting'} {branch} ({sha[:7]})")
+        if not DRY:
+            run(["git", "branch", "-D", branch], repo)
+
+
+for r in repos():
+    sweep(r)

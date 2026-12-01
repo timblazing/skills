@@ -123,4 +123,64 @@ if [[ -d "$HOME/.t3" ]]; then
   done
 fi
 
+# Daily branch sweep (bin/sweep-merged-branches) on machines with T3 Code: T3
+# removes merged worktrees but leaves their branches. Never in CI, so the
+# GitHub runners that install skills don't get it. Rewritten only on change.
+install_sweep() {
+  local sweep="$repo/bin/sweep-merged-branches" label=dev.timblazing.sweep-merged-branches
+  if [[ "$(uname)" == Darwin ]]; then
+    local plist="$HOME/Library/LaunchAgents/$label.plist" new
+    new="$(cat <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>$label</string>
+  <key>ProgramArguments</key><array><string>/usr/bin/python3</string><string>$sweep</string></array>
+  <key>EnvironmentVariables</key><dict><key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string></dict>
+  <key>StartCalendarInterval</key><dict><key>Hour</key><integer>9</integer><key>Minute</key><integer>37</integer></dict>
+  <key>LowPriorityIO</key><true/>
+  <key>StandardOutPath</key><string>/tmp/sweep-merged-branches.log</string>
+  <key>StandardErrorPath</key><string>/tmp/sweep-merged-branches.log</string>
+</dict></plist>
+PLIST
+)"
+    [[ -f "$plist" && "$(cat "$plist")" == "$new" ]] && return
+    mkdir -p "$(dirname "$plist")"
+    printf '%s\n' "$new" > "$plist"
+    launchctl bootout "gui/$(id -u)/$label" 2>/dev/null || true
+    launchctl bootstrap "gui/$(id -u)" "$plist" && echo "  scheduled $label"
+  elif command -v systemctl >/dev/null; then
+    local units="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user" service timer
+    service="[Unit]
+Description=Delete local branches whose work has landed
+
+[Service]
+Type=oneshot
+Nice=10
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/python3 $sweep"
+    timer="[Unit]
+Description=Daily merged-branch sweep
+
+[Timer]
+OnCalendar=*-*-* 09:37
+RandomizedDelaySec=10min
+Persistent=true
+
+[Install]
+WantedBy=timers.target"
+    if [[ -f "$units/sweep-merged-branches.service" && "$(cat "$units/sweep-merged-branches.service")" == "$service" &&
+          -f "$units/sweep-merged-branches.timer" && "$(cat "$units/sweep-merged-branches.timer")" == "$timer" ]]; then
+      return
+    fi
+    mkdir -p "$units"
+    printf '%s\n' "$service" > "$units/sweep-merged-branches.service"
+    printf '%s\n' "$timer" > "$units/sweep-merged-branches.timer"
+    systemctl --user daemon-reload && systemctl --user enable --now sweep-merged-branches.timer && echo "  scheduled sweep-merged-branches.timer"
+  fi
+}
+if [[ -z "${CI:-}" && -d "$HOME/.t3" ]]; then
+  install_sweep || echo "  warning: could not schedule the branch sweep" >&2
+fi
+
 echo "done: $(find "$repo/skills" -mindepth 2 -name SKILL.md | wc -l | tr -d ' ') skills in repo"
