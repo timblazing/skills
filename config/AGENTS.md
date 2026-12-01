@@ -64,3 +64,5 @@
 - Confirm before any write to an external service (sending, posting, deleting, inviting).
 
 When interacting with Cloudflare, use the cf CLI unless the project has a Wrangler configuration file.
+
+For tailnet admin (devices, policy, DNS, keys), use the `tailscale` skill instead of sending me to the Tailscale admin console.

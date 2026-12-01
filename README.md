@@ -14,6 +14,7 @@ the agents discover them.
 | --- | --- | --- |
 | [arcane](skills/homelab/arcane) | Read-only Arcane checks (containers, ports, updates, jobs) across the homelab's Docker hosts; credentials from Infisical | mine, moved from the retired homelab repo |
 | [beszel](skills/homelab/beszel) | Read-only Beszel checks (hardware, disks, S.M.A.R.T., ZFS, systemd) for every homelab host; credentials from Infisical | mine, moved from the retired homelab repo |
+| [tailscale](skills/homelab/tailscale) | Tailnet admin through the Tailscale API: devices, policy, DNS, keys; writes only with the owner's OK; credentials from Infisical | mine |
 | [agent-browser](skills/agent-browser) | Browser automation CLI for agents | [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser) (Apache-2.0) |
 | [cliproxy-image](skills/cliproxy-image) | Draw simple SVGs or generate raster artwork through CLIProxyAPI from Claude or Codex | mine |
 | [frontend-design](skills/frontend-design) | Distinctive, intentional visual design | [anthropics/skills](https://github.com/anthropics/skills) (Apache-2.0, see LICENSE.txt) |
