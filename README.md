@@ -15,7 +15,7 @@ the agents discover them.
 | [arcane](skills/homelab/arcane) | Read-only Arcane checks (containers, ports, updates, jobs) across the homelab's Docker hosts; credentials from Infisical | mine, moved from the retired homelab repo |
 | [beszel](skills/homelab/beszel) | Read-only Beszel checks (hardware, disks, S.M.A.R.T., ZFS, systemd) for every homelab host; credentials from Infisical | mine, moved from the retired homelab repo |
 | [agent-browser](skills/agent-browser) | Browser automation CLI for agents | [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser) (Apache-2.0) |
-| [cliproxy-image](skills/cliproxy-image) | Generate PNGs through CLIProxyAPI from Claude or Codex | mine |
+| [cliproxy-image](skills/cliproxy-image) | Draw simple SVGs or generate raster artwork through CLIProxyAPI from Claude or Codex | mine |
 | [frontend-design](skills/frontend-design) | Distinctive, intentional visual design | [anthropics/skills](https://github.com/anthropics/skills) (Apache-2.0, see LICENSE.txt) |
 | [design-taste-frontend](skills/design-taste-frontend) | Research-led art direction, page composition and real-browser critique | tasteskill v2 |
 | [github-issue-images](skills/github-issue-images) | Screenshots in GitHub issues and comments via a hidden git ref (not a branch) | mine |

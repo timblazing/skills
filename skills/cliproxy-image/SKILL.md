@@ -1,9 +1,25 @@
 ---
 name: cliproxy-image
-description: Generate an image from a text prompt using CLIProxyAPI and save it as a PNG. Use when the user asks to generate an image and the host has CLIProxyAPI image access.
+description: Create original images, icons, logos, and illustrations. Choose editable SVG for simple graphics or generate detailed raster artwork through CLIProxyAPI.
 ---
 
-# Generate an image through CLIProxyAPI
+# Create an image
+
+Use the format, style, or tool the user names. For an open-ended request,
+choose by the kind of artwork:
+
+- **SVG** for simple icons, logos, line art, and diagrams. Draw the SVG
+  directly, using the project's icon system when it has one. If the user
+  needs a PNG of a simple vector design, render the SVG to PNG locally.
+- **Generated raster** for photos, realistic mockups, textured artwork,
+  and detailed illustrations. Use the CLIProxyAPI script below when the
+  host has gateway image access.
+
+When either approach fits, choose based on the intended use. Ask one short
+question about style or format only if the answer would materially change
+the result and the intended use gives no clear default.
+
+## Generate a raster image
 
 Run the script bundled with this skill. Pass the prompt and the intended
 output path as single arguments and use an existing directory.

@@ -25,6 +25,9 @@
 ## UI copy
 - Say less. Every word on screen helps the user act; the UI shows the rest. One line under a heading, each fact once, rare paths and fine print behind a disclosure ("Already invited?", "How we compared"). Applies to pages, empty states, errors, toasts and settings help. When a PR changes UI text, report the word count per screen (`Waitlist: 51 → 15 words`).
 
+## Images
+- For original images and graphics, use the `cliproxy-image` skill to choose SVG or raster. When CLIProxyAPI image access is configured, use it for raster generation unless I name another tool.
+
 ## Docs
 - Project docs are markdown in the repo's `docs/` folder, laid out like this (proj's Docs tab shows it):
   ```
