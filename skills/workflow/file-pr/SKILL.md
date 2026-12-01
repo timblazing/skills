@@ -46,7 +46,7 @@ Risk: <low|medium|high>
 
 ## Before/after
 
-<screenshots, UI changes only>
+<screenshots, UI changes only; word count per screen when copy changed, e.g. Waitlist: 51 → 15 words>
 
 ## Preview
 

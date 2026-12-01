@@ -56,8 +56,11 @@ Commit only the screenshot files. Pinning links to `$SHA` keeps them working aft
 |---|---|---|
 | Desktop | <img src="…/before-pricing-desktop.png?raw=true" width="480"> | <img src="…/after-pricing-desktop.png?raw=true" width="480"> |
 | Phone | <img src="…/before-pricing-phone.png?raw=true" width="240"> | <img src="…/after-pricing-phone.png?raw=true" width="240"> |
+| Words | 203 | 34 |
 <!-- ui-evidence:end -->
 ```
+
+Add the Words row (visible words on the screen) when the change touches copy.
 
 Update the PR: `gh pr view --json body -q .body > /tmp/body.md`, replace the block between the `ui-evidence` markers (or append it / fill the template section), then `gh pr edit --body-file /tmp/body.md`. Never drop existing PR text. With no PR yet, put the block in the `gh pr create` body or print it for the user.
 

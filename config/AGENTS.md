@@ -22,6 +22,9 @@
 - My backlog is GitHub issues, mirrored read-only in proj: load the `proj` skill when starting work in a repo that's a proj project, or when asked to add to the backlog, save an idea or note something (those become GitHub issues; MCP server `proj`, tailnet only; skip the MCP silently when its tools are absent).
 - "full stop" → `full-stop` (PR ready, user merges). "full send" → `full-send` (agent merges, personal repos only). Second opinions → `cross-review` at medium effort; Greptile only on big or risky PRs.
 
+## UI copy
+- Say less. Every word on screen helps the user act; the UI shows the rest. One line under a heading, each fact once, rare paths and fine print behind a disclosure ("Already invited?", "How we compared"). Applies to pages, empty states, errors, toasts and settings help. When a PR changes UI text, report the word count per screen (`Waitlist: 51 → 15 words`).
+
 ## Docs
 - Project docs are markdown in the repo's `docs/` folder, laid out like this (proj's Docs tab shows it):
   ```

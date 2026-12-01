@@ -81,6 +81,8 @@ Read the diff, the functions it touches, and their direct callers. Do not
 survey the rest of the repo. Find bugs, broken callers, mismatch with intent.
 Against the issue: criteria missing or only partly done, behaviour nobody
 asked for, criteria that look done but are wrong. Quote the criterion.
+UI text: flag new copy that restates what the screen shows or adds a
+second sentence under a heading (should).
 Skip style unless it hides a bug. Hold to the smallest change: flag code,
 tests, or guards the intent does not need.
 blocker = intended case wrong. should = real bug callers will hit. nit = rest.

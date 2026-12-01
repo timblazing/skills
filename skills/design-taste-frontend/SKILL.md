@@ -216,6 +216,9 @@ Write the whole page as a copy deck (plain text) before markup, following `refer
   For a product: what it is and what it costs or does. For a person: who and what they do. Every
   section the visitor came for (the line-up, the menu, the rooms, the price) has its own heading and
   its own place in the navigation.
+- **Say less around the content.** Full content means every fact the visitor came for; it never
+  means paragraphs explaining it. One line under a heading, each fact once, fine print behind a
+  disclosure. App screens follow the same rule even harder.
 - **Write the full content.** Every section the brief asks for delivers its information completely:
   the whole menu with prices, each room with its own details, every speaker and talk, the price with
   what it includes, an answer for each real question. Thin sections are the commonest reason a clean
