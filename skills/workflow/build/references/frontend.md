@@ -11,6 +11,13 @@ Use this reference for UI work in the build loop, or from a design or UI SDK ski
 
 Keep the project's package manager and commands (proj uses pnpm only), framework, tokens and model policy. This routing grants no browser or external-action permissions. Design scripts that launch or inspect a browser are browser work too: use the authorized browser workflow and obey repo restrictions. If browsing is forbidden or requires a request the user has not made, skip browser steps and report the missing evidence. Tool choice follows the active harness and repo instructions.
 
+## Motion
+
+When motion would explain an interaction or express the subject, read the shared
+[motion guidance](../../../design-taste-frontend/references/motion.md) before choosing effects or a
+library. It routes to Motion implementation advice and optional Anime.js timelines. A still page is
+valid; generated animation and scroll-scene suggestions are candidates, not a required layer.
+
 ## Proof
 
 Use the repo's verification commands for code correctness. For changed interaction logic, add focused tests at the public interface: meaningful user actions and resulting state, validation, submission, cancellation and error recovery as applicable. Avoid tests that only mirror markup or restate a library's own tests.

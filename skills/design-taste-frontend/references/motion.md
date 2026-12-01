@@ -18,33 +18,36 @@ Read this before adding any animation. The static page must already be finished 
 
 ## 1. The budget
 
-A page that does not move reads as a mock-up; the inspector counts what moves while the page loads and
-scrolls, and fails it under eight elements. The motion layer has five parts:
+A still page is a valid finished design. Choose motion by what it helps a visitor understand or do,
+not by the number of moving elements. Before adding it, say what becomes clearer or more memorable.
 
-- **Two or three scroll scenes:** the big, scroll-driven moments award sites are remembered for (a
-  camera flying through a field of pictures, a picture that grows from a window to the whole screen,
-  type that crosses a held stage, cards that deal out and stack). The direction sheet deals them from
-  `library/scenes.json` when the library has scenes for the brief; `references/scenes.md` says how to
-  fill and fit them. They are where the page is bold; everything else stays quiet so they land.
+- **App screens:** explain an action or state change; keep frequent interactions immediate. Preserve
+  the project's existing focus and keyboard behavior. Repeated tasks should not wait for animation.
+- **Marketing pages:** allow one distinctive motion idea by default when it expresses the subject.
+  An entrance, animated illustration or scroll scene can be that idea. Keep surrounding content quiet;
+  use more only when an explicit story needs it. A dealt move or scene can be omitted without redraw.
+- **Quality:** the static composition works first; content remains readable when scripts fail or motion
+  is reduced. Review normal and reduced motion on desktop and phone when browser testing is authorized.
+  Check interruption and rapid repeat actions for interactive transitions. Screenshots alone cannot
+  prove timing or interruption behavior.
 
-- **One signature moment:** the thing a visitor would describe an hour later: the headline that rises
-  out of a mask, the image that opens like a shutter, the wordmark that scales with the scroll. The
-  direction sheet from `draw.mjs` names one. Build that one well; it is the only move allowed to be
-  loud.
-- **Section entrances, choreographed per section:** the parts of each section arrive in reading order
-  (heading, text, picture, details), staggered 60–90ms, rising 16–32px with opacity, once. Vary the
-  manner with the content instead of stamping one preset everywhere: a list arrives row by row, a
-  picture opens from a mask or settles from a slight scale, a figure counts up once, a statement rises
-  line by line.
-- **Feedback under the hand:** buttons that give on press, links that answer the pointer, cards and
-  pictures that respond on hover, a menu that opens from where it was clicked.
-- **One moving picture:** a found clip as a muted loop with a poster frame, a slow drift or scale on
-  a large photograph, or a scroll-linked move on the hero picture.
+### Choosing an implementation
 
-What is still banned: the same fade-and-slide-up with the same timing on every block, which is the most
-cited motion tell of generated pages; motion that hides content until a script runs, with no fallback;
-bounce and elastic easing; anything that animates layout properties. Uniform motion says nobody decided
-anything; choreographed motion with one protected moment says somebody did.
+Keep the project's existing animation engine when it serves the task. Use CSS for simple color or
+opacity transitions and small fixed effects. For React state, layout, enter/exit and interruptible
+spring transitions, prefer Motion when a library is justified. Read the current
+[Motion animation guidance](https://github.com/motiondivision/ai-kit/blob/main/skills/animate/SKILL.md)
+and its relevant React or Base UI reference; consult [Motion docs](https://motion.dev/llms.txt) for
+installed-version APIs. Its free guidance is sufficient; Motion+ is optional. These links do not
+authorize an installer or MCP configuration changes.
+
+[Anime.js](https://animejs.com/documentation/) is an optional alternative for a deliberately
+choreographed timeline or SVG illustration. Add it only when its tools materially simplify the chosen
+sequence; avoid a second engine for effects the project already handles. In React, scope animations
+and clean them up on unmount, and implement reduced-motion behavior explicitly. A demo is a mechanism
+to adapt, not a design direction or a reason to animate another element.
+
+The recipes below are options for justified motion, not a checklist to add to every page.
 
 ## 2. What strong pages do with motion
 
@@ -71,8 +74,7 @@ the gallery does something the house rules ban, the house version follows.
   no smoothing; the other four smooth it by 0.1-3 s. Reveals fire when the element's top is 80-95% of the way
   down the viewport, once.
 - **How much moves.** A median of 130 elements are moved by script on a page, but they come from a
-  few gestures: one split heading is 20-60 elements. The inspector's floor (8, warning under 16) is a
-  floor, not a target.
+  few gestures: one split heading is 20-60 elements. These counts describe that sample, not a quality threshold for this page.
 - **Waiting is the most common cost.** 60 of 99 open on a loading screen, 26 of them with a counter.
   Half the usable pages were still unreadable 2.5 s after the browser said the page had loaded, a
   third at 4.5 s. The preloaders were not covering slow pages (their documents loaded faster than the
@@ -145,7 +147,7 @@ How the study bears on each:
 | Behaviour | Pages of 99 | What it serves | House version |
 | --- | --- | --- | --- |
 | Smooth-scroll library | 67 | A feeling of weight; makes scrubbed scenes easier to build | Optional, through `Stage.smooth()`: Lenis at lerp 0.1-0.14, off for touch and reduced motion |
-| Held (sticky or pinned) stage | 44 | One picture or object carries several claims; chapters | Yes: the scroll scenes (`references/scenes.md`), two or three per page, one to four screens each; other sticky stages three screens at most |
+| Held (sticky or pinned) stage | 44 | One picture or object carries several claims; chapters | Optional: a subject-led scene (`references/scenes.md`), one to four screens; other sticky stages three screens at most |
 | Split text | 40 | Lines and words arriving as they are read; hover rolls | Lines for headings and statements; words only for the ink fill; characters only for a heading of one to three words |
 | Colour by chapter | 34 | Tells chapters apart without padding bands | Yes, as hard cuts at section edges; the header ink follows in 300ms |
 | Scroll-scrubbed scene (camera, object, image sequence) | 26 | Explains a product by moving it | Yes, from the scene library, built on the shared stage with a finished composition for reduced motion |
@@ -958,7 +960,7 @@ hard cuts; monospace HUD labels become small text in the text face.
    or from a line mask; nothing in view stays hidden for more than 900ms; nothing above the fold waits
    for scroll.
 7. **Scroll scenes are where the page is bold.** The big moves come from the scene library
-   (`references/scenes.md`): the direction sheet deals two or three per page, each built on
+   (`references/scenes.md`): the direction sheet suggests candidates, each built on
    `assets/scenes/stage.js`, each held for one to four screens, each with a phone version and a
    finished composition. Inside a scene the scene's own numbers apply (a picture may grow from a
    window to the whole screen, type may cross the stage, a camera may fly through a field of
@@ -967,8 +969,9 @@ hard cuts; monospace HUD labels become small text in the text face.
    parallax under 8% of the element; scale between 0.94 and 1.15; built with scroll timelines inside
    `@supports`, static without them. Other held stages: sticky, about one screen per step, three
    screens at most, a line of text on every held screen.
-9. **One of each.** One signature move (a dealt scene can be it); one moving picture; one marquee at
-   most. A quiet section between two scenes, so each one lands.
+9. **Optional, not additive.** One distinctive motion idea by default (a dealt scene can be it), or
+   none. A moving picture or marquee counts as that idea; neither is required. Keep a quiet section
+   between scenes when the brief warrants more than one.
 10. **Text stays readable.** Fills start at 45% ink; dims no lower than 40%; blur at most 8px and gone
     once settled; nothing moves across text being read.
 11. **Colour by chapter** as hard cuts at section edges; the fixed header's ink follows in 300ms.

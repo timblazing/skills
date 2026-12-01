@@ -70,6 +70,11 @@ their descriptions start "Called by …".
 
 Frontend work enters through `build` and its [frontend routing reference](skills/workflow/build/references/frontend.md): design direction, personal catalog and applicable Devl patterns, existing primitives, then functional and visual proof. The UI SDK skill is scoped to existing integrations or an authorized pilot; it does not migrate projects or require agent bridges.
 
+Motion follows [shared purpose-first guidance](skills/design-taste-frontend/references/motion.md):
+no motion quota, small interaction feedback, and one distinctive idea by default when the subject
+warrants it. Motion implementation guidance is reached on demand; Anime.js is an optional tool for
+a deliberate timeline or SVG sequence. No animation engine or MCP server is installed by these links.
+
 The `ui-*` skills run on `agent-browser`. `ui-qa`'s Helium mode (driving your real, logged-in browser) works on macOS only.
 
 ## Install

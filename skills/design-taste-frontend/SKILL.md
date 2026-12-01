@@ -194,7 +194,7 @@ right now and how long until the last ferry; choose a size and see it against th
 fallback without script, it never blocks reading, and it is one thing, not a playground. It is
 built in step 6 as part of the page, not added as motion in step 9.
 
-**The scenes carry the idea too.** The scroll scenes on the sheet are devices waiting for a subject.
+**The scenes carry the idea too.** The scroll scene candidates on the sheet are devices waiting for a subject; omit any that do not earn a place.
 Decide what each one shows from your inventory before building: the fly-through passes through this
 studio's own title cards, the route is the road this shipment really takes, the picture that opens to
 the whole screen is the room the guest will wake up in. A scene filled with pictures that could belong
@@ -280,7 +280,7 @@ not finished. Order of work:
    `references/imagery.md` covers searching, licences and credits, video, drawing, crops and treatments.
 5. **The live thing** from step 4, built into the section where it proves the claim (often the hero
    or the booking), with real content, a thumb-sized phone version and a plain fallback.
-6. **The scroll scenes,** when the sheet deals them (section 9), each with the section it carries: the page's big
+6. **Chosen scroll scenes,** if any (candidates in section 9 of the sheet), each with the section it carries: the page's big
    moments, the camera that flies through the work, the picture that opens to the whole screen, the
    word that buckles under the scroll. Copy the shared stage and the scene's files from
    `<skill>/assets/scenes/`, fill the scene with this project's own pictures and words, and set the
@@ -347,23 +347,15 @@ Judge only the pictures. If a problem is visible in a screenshot, it is real, wh
 
 ### 9. Move
 
-Now build the motion layer. It is required, and it is more than one fade: the inspector counts the
-elements that really move while the page loads and is scrolled, and fails a page under eight (it warns
-under sixteen). Any scroll scenes are already built (step 6); around them the layer has four parts:
+Decide whether motion earns a place. A still page is complete; there is no minimum number of
+moving elements. Read `references/motion.md` before adding motion: state what each move explains,
+then choose the simplest implementation. Dealt moves and scroll scenes are candidates, not obligations;
+keep at most one distinctive motion idea by default, or none. Use more only when the brief's story needs it.
 
-1. **The signature move** named on the sheet: one, done well (a dealt scene can be it).
-2. **An entrance for the parts of every section:** the heading, then the text, then the picture,
-   staggered by 60–90ms, rising 16–32px with opacity, triggered once as the section enters. Not one
-   fade for the whole block, and never content that stays hidden if the script fails.
-3. **Feedback on every control:** press, hover and focus on buttons, links, cards and the live thing.
-4. **One moving picture:** a found clip as a muted loop, a slow scale or drift on a photograph, or a
-   scroll-linked move on the hero picture.
-
-Transform and opacity only; every move has a `prefers-reduced-motion` fallback that keeps the content
-and drops the travel. A move that changes the colour or the layout of whole screens (colour by
-chapter, a pinned story) is part of the composition, so build it in step 6 and let every look round see
-it. `references/motion.md` has the tokens and tested recipes. Then run the inspector once more and check
-every screenshot for content that failed to appear.
+Keep interaction feedback small and immediate. Add an entrance, moving picture or scroll sequence only
+when it serves the subject; ordinary sections can stay still. Respect reduced motion, keep content
+readable without animation, and check the result at desktop and phone widths through the authorized
+browser workflow. Report the purpose of retained motion and any missing runtime proof.
 
 ### 10. Report
 
@@ -533,7 +525,7 @@ open collections could not be searched.
 | `references/layout.md` | Grid, margins, rhythm, section variety, navigation, footer, the phone composition. |
 | `references/imagery.md` | Choosing, finding, crediting, cropping and treating pictures; what to do with none. |
 | `references/motion.md` | Step 9. Budget, tokens, recipes, reduced motion. |
-| `references/scenes.md` | Step 6, when the sheet deals scroll scenes: putting one on a page, filling, fitting, the phone, checking, the catalogue. |
+| `references/scenes.md` | Step 6, when you choose a scroll scene: putting one on a page, filling, fitting, the phone, checking, the catalogue. |
 | `references/critique.md` | Step 8. How to look, how to score, what to fix first. |
 | `references/tells.md` | The dated registry of generated-page tells and what each is replaced by. |
 | `references/research.md` | The study: method, numbers, what the best and worst sites do. Cite it, do not guess. |

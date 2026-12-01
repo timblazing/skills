@@ -262,8 +262,8 @@ function deal(input, redraws) {
   s.scenes = dealScenes(dir, input, []);
   return s;
 }
-// The page's big scroll moments (references/scenes.md): two or three tested scenes from different
-// families, each placed on a section of the argument it can carry. Expressive sectors and tones get three.
+// Optional scroll-scene candidates (references/scenes.md), placed on sections they could carry.
+// Deal variety to choose from; the sheet permits keeping one or none.
 function dealScenes(dir, input, exclude) {
   if (!L.scenes.length) return [];
   const has = (need) => input.have.includes(need) || need === 'photography';
@@ -547,10 +547,10 @@ function render(s) {
     p(`### ${i + 1}. ${sec.role} — ${sec.name} (${sec.shape})`); p(sec.blueprint); if (sec.mobile) p(`On a phone: ${sec.mobile}`); adjust(sec);
   });
   p();
-  if (s.motion) { p(`## 8. Motion — ${s.motion.name}`); p(s.motion.description); p('This is the signature move, the one loud moment. Around it the page still needs the rest of the motion layer (SKILL.md step 9): an entrance for the parts of every section, feedback on every control, and one moving picture. The inspector fails a page that barely moves. Recipes: references/motion.md.'); p(); }
+  if (s.motion) { p(`## 8. Motion — ${s.motion.name}`); p(s.motion.description); p('Optional candidate for the page\'s distinctive motion idea. Keep it only when it serves the subject; a still page is complete. Ordinary sections can stay still. Choose by purpose, not moving-element count (SKILL.md step 9, references/motion.md).'); p(); }
   if (s.scenes?.length) {
-    p('## 9. Scroll scenes');
-    p(`The page's big moments: ${s.scenes.length} scroll scenes, tested and ready to fill. They are part of the composition, so build them in step 6 with the section they carry, not as a motion afterthought. Each runs on the shared stage (assets/scenes/stage.js and stage.css, with GSAP and Lenis from the pinned CDN lines in stage.js) and ships its own finished composition for reduced motion and for phones that rest. How to put one on a page, fill it and check it: references/scenes.md. Check them with \`node <skill>/scripts/scenes.mjs <page>\` and look at every sheet.`);
+    p('## 9. Scroll scene candidates');
+    p(`${s.scenes.length} optional scroll scene candidates. Keep one distinctive motion idea by default (the move above or a scene), or none; more needs a story that earns it. Omit unused candidates without redraw. Chosen scenes are part of the composition, so build them in step 6 with the section they carry, not as a motion afterthought. Each runs on the shared stage (assets/scenes/stage.js and stage.css, with GSAP and Lenis from the pinned CDN lines in stage.js) and ships its own finished composition for reduced motion and for phones that rest. How to put one on a page, fill it and check it: references/scenes.md. Check them with \`node <skill>/scripts/scenes.mjs <page>\` and look at every sheet.`);
     for (const sc of s.scenes) {
       p();
       p(`### ${sc.name} (\`${sc.id}\`)${sc.carries ? ` — carries the ${sc.carries === 'hero' ? 'first screen' : sc.carries + ' section'}` : ' — a transition between two sections'}`);
@@ -561,7 +561,7 @@ function render(s) {
       p(`Files: \`<skill>/assets/scenes/${sc.id}.js\` and \`${sc.id}.css\`; a working example: \`<skill>/assets/scenes/demo/${sc.id}.html\`.${sc.phone ? ' On a phone: ' + sc.phone : ''}`);
     }
     p();
-    p('Leave a quiet section between two scenes so each one lands. A scene whose content you cannot fill honestly is redrawn (`--redraw scenes`), never faked.');
+    p('Leave a quiet section between two scenes so each one lands. Omit a scene whose content you cannot fill honestly, or redraw it (`--redraw scenes`); never fake it.');
     p();
   }
   if (d.richness) { p('## 10. Where the richness comes from'); p(d.richness); p(); }

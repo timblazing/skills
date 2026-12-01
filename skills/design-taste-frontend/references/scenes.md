@@ -33,8 +33,9 @@ tells the truth, the keyboard and the trackpad work as everywhere else, and the 
 What a scene is not: a fade-up, a small parallax, a sticky footer, a marquee. Those are the quiet layer
 (`references/motion.md`). A scene changes the whole screen.
 
-The direction sheet deals two or three (section 9 of the sheet), from different families, each placed
-on the section of the argument it can carry. Build them in step 6, with that section: a scene is
+The direction sheet suggests candidates (section 9 of the sheet), each placed on a section of the
+argument it could carry. Keep one by default, or none; more needs a story that earns the extra motion.
+Omitting a candidate needs no redraw. Build chosen scenes in step 6 with their section: a scene is
 composition, not decoration added at the end.
 
 ## 2. Putting a scene on a page
@@ -129,7 +130,8 @@ scenes and the quiet sections between them make a rhythm, and that nothing betwe
 
 ## 7. Rules for scenes
 
-1. **Two or three per page,** from different families, a quiet section between them. The inspector
+1. **One by default, or none.** More needs a story that warrants it, with a quiet section between
+   scenes. The inspector
    warns over four (`many-scenes`) and when scenes hold more than 60% of the page (`scene-heavy`).
 2. **Each holds one to four screens:** about one screen per beat of the story; a hold with nothing new
    to show is cut, not padded.

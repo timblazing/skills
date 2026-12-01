@@ -120,8 +120,8 @@ These override the arithmetic.
 - The idea passes for the nearest competitor (pass 14): creativity cannot exceed **7**.
 - Fewer than four real pictures (photographs, archival images, footage; drawings do not count):
   design cannot exceed **6.5**.
-- A page that barely moves (the inspector's `still-page`), or motion that is one identical fade on
-  every block: design cannot exceed **7**.
+- Motion that repeats one identical fade on every block without a purpose: design cannot exceed **7**.
+  A deliberate still page has no motion penalty.
 - No live thing (pass 14): creativity cannot exceed **7.5**.
 - Any placeholder (grey box, lorem, "Image here"): content cannot exceed **5**.
 - Two or more desktop screens that are mostly empty ground, or a page whose running text is small and
