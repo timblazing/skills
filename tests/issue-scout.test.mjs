@@ -21,7 +21,8 @@ const agent = (name, args) => operation("agent", name, args);
 agent.try = agent;
 Object.assign(globalThis, {
   T3: {
-    workflow: (_, config, body) => versions.set(config.version, body),
+    workflow: (name, config, body) => name === "issue-scout" && versions.set(config.version, body),
+    daily: () => ({}),
     step: (name, _, effect) => operation("step", name, {}, effect),
     agent,
     ask: (name, args) => operation("ask", name, args),
@@ -45,10 +46,10 @@ Object.assign(globalThis, {
 await import("../workflows/issue-scout.ts");
 
 let currentStanding;
-async function run({ version = 3, answer = "Proceed", journal = new Map(), project = "/fixture", handle }) {
+async function run({ version = 3, payload = issue, answer = "Proceed", journal = new Map(), project = "/fixture", handle }) {
   const definition = versions.get(version);
   assert.ok(definition, `Workflow version ${version} must be registered`);
-  const body = definition(issue, { id: "fixture-run" });
+  const body = definition(payload, { id: "fixture-run" });
   const calls = [];
   let result = body.next();
   while (!result.done) {
@@ -192,9 +193,9 @@ fi\n`, { mode: 0o755 });
   return { project, remote, worktree, published, build, standing };
 }
 
-function proceed(fixture, { waits, confirms = waits, reviews = [], journal = new Map(), effects = [] }) {
+function proceed(fixture, { waits, confirms = waits, reviews = [], journal = new Map(), effects = [], version = 3, payload = issue }) {
   const thread = { threadId: "fixture-author" };
-  return run({ project: fixture.project, journal, handle(call) {
+  return run({ version, payload, project: fixture.project, journal, handle(call) {
     const { name, kind, args } = call;
     effects.push(name);
     if (name === "implement" || name.startsWith("repair/")) {
@@ -297,4 +298,27 @@ test("uses T3's recorded worktree when an author submits another path", async (t
   }]]);
   const { result } = await proceed(fixture, { journal, waits: [["success", "passing"]] });
   assert.equal(result.implementation.head, git(fixture.worktree, "rev-parse", "HEAD"));
+});
+
+test("v4 without proceed still asks, and Stop never implements", async () => {
+  const { result, calls } = await run({ version: 4, answer: "Stop", handle: assert.fail });
+  assert.equal(result.decision, "Stop");
+  assert.ok(calls.some((call) => call.kind === "ask"));
+});
+
+test("nightly v4 proceeds without asking, and a resume after GitHub accepts the PR leaves one PR", async (t) => {
+  const fixture = repository(t, true);
+  const journal = new Map();
+  const effects = [];
+  const options = { journal, effects, version: 4, payload: { ...issue, proceed: true }, waits: [["success", "passing"]] };
+  await assert.rejects(proceed(fixture, options), lostResponse);
+  const { result, calls } = await proceed(fixture, options);
+  assert.ok(!calls.some((call) => call.kind === "ask"));
+  assert.equal(result.decision, "Proceed");
+  assert.match(result.reason, /agent-ready/);
+  assert.equal(result.implementation.status, "checks-passing");
+  const { pulls } = fixture.published();
+  assert.equal(pulls.length, 1);
+  assert.match(pulls[0].body, /^Agent: .+\nRisk: (low|medium|high)\n/);
+  assert.ok(pulls[0].body.includes(`Closes ${issue.url}`));
 });

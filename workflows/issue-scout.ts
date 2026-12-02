@@ -1,4 +1,7 @@
 // Start with t3 workflow start issue-scout --input '{"url":"https://github.com/OWNER/REPO/issues/123"}' --key issue/OWNER/REPO/123/
+// issue-scout-nightly (below) starts one scout a night on the oldest eligible agent-ready issue of an opted-in repo,
+// with proceed: true, so the agent-ready label stands in for the owner's Proceed. Opt in with
+//   t3 workflow store set issue-scout-nightly/repos '["OWNER/REPO"]'
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, realpathSync } from "node:fs";
@@ -6,9 +9,11 @@ import { homedir } from "node:os";
 import { isAbsolute, join } from "node:path";
 import { promisify } from "node:util";
 
-const { workflow, step, agent, ask, stop, title, subject, tags, issues, pullRequests } = T3;
+const { workflow, step, agent, ask, stop, skip, title, subject, tags, issues, pullRequests, daily, start, runs, store, Tick } = T3;
 
 const Payload = Schema.Struct({ url: Schema.String });
+// v4: proceed is set only by issue-scout-nightly. It skips the decision question and implements.
+const PayloadV4 = Schema.Struct({ url: Schema.String, proceed: Schema.optional(Schema.Boolean) });
 
 const Target = Schema.Struct({
   owner: Schema.String,
@@ -53,12 +58,13 @@ const scout = (version) => workflow(
   "issue-scout",
   {
     version,
-    payload: Payload,
+    payload: version >= 4 ? PayloadV4 : Payload,
     concurrency: 2,
     asks: { decision: "Go ahead with this issue?" },
     resumeAfter: ["1 minute", "5 minutes"],
   },
   Effect.fn(function* (payload, run) {
+    const autoProceed = version >= 4 && payload.proceed === true;
     const resolve = () => {
       const m = ISSUE_URL.exec(payload.url.trim());
       if (!m) throw new Error(`not a GitHub issue URL: ${payload.url}`);
@@ -79,7 +85,7 @@ const scout = (version) => workflow(
     if (version >= 3) payload = { url: `https://github.com/${target.owner}/${target.repo}/issues/${target.number}` };
     yield* title(`Scout ${ref}`);
     yield* subject(payload.url);
-    yield* tags(["scout", target.repo]);
+    yield* tags(autoProceed ? ["scout", "nightly", target.repo] : ["scout", target.repo]);
 
     const investigate = yield* agent("investigate", {
       project: target.project,
@@ -133,37 +139,43 @@ const scout = (version) => workflow(
       assessment && assessment.alternative ? `\n**Reviewer alternative:** ${assessment.alternative}` : "",
     ].join("\n");
 
-    const answer = yield* ask("decision", {
-      kind: "decision",
-      title: `${ref}: ${f.size}, risk ${f.risk}, reviewer ${verdict}`,
-      data: { report, findings: f, assessment },
-      links: [{ label: ref, url: payload.url }],
-      choices: [
-        { value: "Proceed", description: version === 2
-          ? "The plan is right. (Pilot: ends here; you start the work.)"
-          : "Authorize implementation, independent review and up to two repair rounds on a pull request." },
-        { value: "Clarify", description: "Needs decisions first: posts the report on the issue as needs-input.", requireReason: true },
-        { value: "Stop", description: "Don't do this issue." },
-      ],
-      timeout: "7 days",
-    });
+    let decision;
+    if (autoProceed) {
+      decision = { choice: "Proceed", reason: "Nightly run: the agent-ready label stands in for the owner's Proceed." };
+    } else {
+      const answer = yield* ask("decision", {
+        kind: "decision",
+        title: `${ref}: ${f.size}, risk ${f.risk}, reviewer ${verdict}`,
+        data: { report, findings: f, assessment },
+        links: [{ label: ref, url: payload.url }],
+        choices: [
+          { value: "Proceed", description: version === 2
+            ? "The plan is right. (Pilot: ends here; you start the work.)"
+            : "Authorize implementation, independent review and up to two repair rounds on a pull request." },
+          { value: "Clarify", description: "Needs decisions first: posts the report on the issue as needs-input.", requireReason: true },
+          { value: "Stop", description: "Don't do this issue." },
+        ],
+        timeout: "7 days",
+      });
 
-    if (Option.isNone(answer)) return yield* stop("no decision within 7 days");
+      if (Option.isNone(answer)) return yield* stop("no decision within 7 days");
+      decision = answer.value;
+    }
 
-    if (answer.value.choice === "Clarify") {
-      const note = answer.value.reason ? `**Owner:** ${answer.value.reason}\n\n` : "";
+    if (decision.choice === "Clarify") {
+      const note = decision.reason ? `**Owner:** ${decision.reason}\n\n` : "";
       const comment = `Scout run (T3 workflow \`issue-scout\`): needs decisions before it's agent-ready.\n\n${note}${report}\n<!-- proj-agent: needs-input -->`;
       const address = { project: target.project, url: payload.url };
       yield* step("comment", { returns: Schema.Void }, version === 2
         ? issues.comment(address, comment)
         : commandEffect(() => postClarification(target, run.id, comment)));
     }
-    const implementation = version >= 3 && answer.value.choice === "Proceed"
-      ? yield* implement({ target, url: payload.url, report, risk: f.risk, runId: run.id, reason: answer.value.reason })
+    const implementation = version >= 3 && decision.choice === "Proceed"
+      ? yield* implement({ target, url: payload.url, report, risk: f.risk, runId: run.id, reason: decision.reason })
       : undefined;
     return {
-      decision: answer.value.choice,
-      reason: answer.value.reason ?? null,
+      decision: decision.choice,
+      reason: decision.reason ?? null,
       report,
       findings: f,
       assessment,
@@ -430,3 +442,100 @@ const implement = Effect.fn(function* ({ target, url, report, risk, runId, reaso
 
 scout(2);
 scout(3);
+const scoutV4 = scout(4);
+
+/* ------------------------------ nightly pilot -------------------------------- */
+// timblazing/proj#428. Same selection as proj's lib/nightly-picker.ts (tests/issue-scout-nightly.test.mjs ports its
+// cases), plus: an issue that already has a scout run (nightly or manual key) is never picked again.
+
+const NIGHTLY_REPOS = "issue-scout-nightly/repos";
+const SLUG = /^[\w.-]+\/[\w.-]+$/;
+const ISSUE_QUERY = "query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { issues(first: 100, states: OPEN, labels: [\"agent-ready\"], orderBy: {field: CREATED_AT, direction: ASC}) { nodes { number title createdAt labels(first: 30) { nodes { name } } linkedBranches(first: 1) { totalCount } closedByPullRequestsReferences(first: 1, includeClosedPrs: false) { nodes { number } } } } } }";
+
+/** Oldest open agent-ready issue with no no-nightly label, linked branch, closing PR or number in taken; or null. */
+export function pickNightlyIssue(issues, prs, taken = []) {
+  const names = (issue) => (issue.labels?.nodes ?? []).map((label) => String(label.name).toLowerCase());
+  const closes = (number) => {
+    const re = new RegExp(`\\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\\s*:?\\s+(?:[\\w.-]+/[\\w.-]+)?#${number}(?![0-9])`, "i");
+    return (pr) => re.test(pr?.body ?? "");
+  };
+  const open = (issues ?? []).filter((issue) => {
+    const labels = names(issue);
+    if (!labels.includes("agent-ready") || labels.includes("no-nightly")) return false;
+    if (issue.linkedBranches?.totalCount > 0) return false;
+    if (issue.closedByPullRequestsReferences?.nodes.length > 0) return false;
+    if (taken.includes(issue.number)) return false;
+    return !(prs ?? []).some(closes(issue.number));
+  });
+  open.sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+  return open[0] ?? null;
+}
+
+export const nightlyKey = (repo, number) => `nightly:${repo}#${number}`;
+
+/** Issue numbers in repo that already have a scout run: nightly keys and the manual issue/OWNER/REPO/N/ keys. */
+export function takenIssues(repo, keys) {
+  const lower = repo.toLowerCase();
+  return keys.flatMap((key) => {
+    const k = String(key ?? "").toLowerCase();
+    const m = k.startsWith(`nightly:${lower}#`) ? /^(\d+)$/.exec(k.slice(`nightly:${lower}#`.length))
+      : k.startsWith(`issue/${lower}/`) ? /^(\d+)\/?$/.exec(k.slice(`issue/${lower}/`.length)) : null;
+    return m ? [Number(m[1])] : [];
+  });
+}
+
+/** The one issue to start tonight across the opted-in repos, in list order, or null. */
+export function chooseNightly(repos, fetched, keys) {
+  for (const repo of repos ?? []) {
+    if (!SLUG.test(repo) || !fetched[repo]) continue;
+    const issue = pickNightlyIssue(fetched[repo].issues, fetched[repo].prs, takenIssues(repo, keys));
+    if (issue) return { repo, number: issue.number, url: `https://github.com/${repo}/issues/${issue.number}`, key: nightlyKey(repo, issue.number) };
+  }
+  return null;
+}
+
+async function fetchCandidates(repo) {
+  const [owner, name] = repo.split("/");
+  const data = await github(["graphql", "-f", `query=${ISSUE_QUERY}`, "-f", `owner=${owner}`, "-f", `name=${name}`]);
+  const pulls = await github([`repos/${repo}/pulls?state=open&per_page=100`, "--paginate", "--slurp"]);
+  return { issues: data?.data?.repository?.issues?.nodes ?? [], prs: pulls.flat().map((pr) => ({ body: pr.body })) };
+}
+
+const Started = Schema.Struct({ repo: Schema.String, number: Schema.Number, url: Schema.String, key: Schema.String });
+const Picked = Schema.Struct({ started: Schema.NullOr(Started), reason: Schema.String });
+
+// One start per night. The day's pick is stored before the start, so a crash, a resume or a second trigger the same
+// day starts the same key again, which T3 answers with the run that already exists.
+const pickTonight = (day) => Effect.gen(function* () {
+  const tonight = store.entry(`issue-scout-nightly/day/${day}`, Started);
+  const prior = yield* tonight.get;
+  let chosen;
+  if (Option.isSome(prior)) chosen = prior.value;
+  else {
+    const repos = Option.getOrElse(yield* store.entry(NIGHTLY_REPOS, Schema.Array(Schema.String)).get, () => []);
+    if (repos.length === 0) return { started: null, reason: "no repos opted in" };
+    const keys = (yield* runs({ workflow: "issue-scout" })).map((run) => run.key);
+    const fetched = {};
+    for (const repo of repos) {
+      if (SLUG.test(repo)) fetched[repo] = yield* Effect.tryPromise({ try: () => fetchCandidates(repo), catch: (error) => error });
+    }
+    const pick = chooseNightly(repos, fetched, keys);
+    if (!pick) return { started: null, reason: "no eligible agent-ready issue" };
+    chosen = Option.getOrElse(yield* tonight.update((current) => Option.isSome(current) ? current.value : pick), () => pick);
+  }
+  yield* start(scoutV4, { url: chosen.url, proceed: true }, { key: chosen.key, subject: chosen.url });
+  return { started: chosen, reason: Option.isSome(prior) ? "already started today" : "started" };
+});
+
+workflow(
+  "issue-scout-nightly",
+  { version: 1, payload: Tick, triggers: [daily("02:00")], concurrency: 1 },
+  Effect.fn(function* (tick) {
+    const day = String(tick.scheduledAt).slice(0, 10);
+    yield* title(`Nightly ${day}`);
+    yield* tags(["nightly"]);
+    const picked = yield* step("pick", { returns: Picked }, pickTonight(day));
+    if (!picked.started) return yield* skip(picked.reason);
+    return picked;
+  }),
+);
