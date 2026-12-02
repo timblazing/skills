@@ -450,7 +450,7 @@ const scoutV4 = scout(4);
 
 const NIGHTLY_REPOS = "issue-scout-nightly/repos";
 const SLUG = /^[\w.-]+\/[\w.-]+$/;
-const ISSUE_QUERY = "query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { issues(first: 100, states: OPEN, labels: [\"agent-ready\"], orderBy: {field: CREATED_AT, direction: ASC}) { nodes { number title createdAt labels(first: 30) { nodes { name } } linkedBranches(first: 1) { totalCount } closedByPullRequestsReferences(first: 1, includeClosedPrs: false) { nodes { number } } } } } }";
+const ISSUE_QUERY = "query($owner: String!, $name: String!, $endCursor: String) { repository(owner: $owner, name: $name) { issues(first: 100, after: $endCursor, states: OPEN, labels: [\"agent-ready\"], orderBy: {field: CREATED_AT, direction: ASC}) { nodes { number title createdAt labels(first: 30) { nodes { name } } linkedBranches(first: 1) { totalCount } closedByPullRequestsReferences(first: 1, includeClosedPrs: false) { nodes { number } } } pageInfo { hasNextPage endCursor } } } }";
 
 /** Oldest open agent-ready issue with no no-nightly label, linked branch, closing PR or number in taken; or null. */
 export function pickNightlyIssue(issues, prs, taken = []) {
@@ -496,9 +496,12 @@ export function chooseNightly(repos, fetched, keys) {
 
 async function fetchCandidates(repo) {
   const [owner, name] = repo.split("/");
-  const data = await github(["graphql", "-f", `query=${ISSUE_QUERY}`, "-f", `owner=${owner}`, "-f", `name=${name}`]);
+  const pages = await github(["graphql", "--paginate", "--slurp", "-f", `query=${ISSUE_QUERY}`, "-f", `owner=${owner}`, "-f", `name=${name}`]);
   const pulls = await github([`repos/${repo}/pulls?state=open&per_page=100`, "--paginate", "--slurp"]);
-  return { issues: data?.data?.repository?.issues?.nodes ?? [], prs: pulls.flat().map((pr) => ({ body: pr.body })) };
+  return {
+    issues: pages.flatMap((page) => page?.data?.repository?.issues?.nodes ?? []),
+    prs: pulls.flat().map((pr) => ({ body: pr.body })),
+  };
 }
 
 const Started = Schema.Struct({ repo: Schema.String, number: Schema.Number, url: Schema.String, key: Schema.String });
@@ -509,15 +512,23 @@ const Picked = Schema.Struct({ started: Schema.NullOr(Started), reason: Schema.S
 const pickTonight = (day) => Effect.gen(function* () {
   const tonight = store.entry(`issue-scout-nightly/day/${day}`, Started);
   const prior = yield* tonight.get;
+  const repos = Option.getOrElse(yield* store.entry(NIGHTLY_REPOS, Schema.Array(Schema.String)).get, () => []);
   let chosen;
-  if (Option.isSome(prior)) chosen = prior.value;
-  else {
-    const repos = Option.getOrElse(yield* store.entry(NIGHTLY_REPOS, Schema.Array(Schema.String)).get, () => []);
+  if (Option.isSome(prior)) {
+    chosen = prior.value;
+    // A rollback empties the list: a pick stored before it must not start afterwards.
+    if (!repos.includes(chosen.repo)) return { started: null, reason: `${chosen.repo} is no longer opted in` };
+  } else {
     if (repos.length === 0) return { started: null, reason: "no repos opted in" };
-    const keys = (yield* runs({ workflow: "issue-scout" })).map((run) => run.key);
+    const keys = [];
     const fetched = {};
     for (const repo of repos) {
-      if (SLUG.test(repo)) fetched[repo] = yield* Effect.tryPromise({ try: () => fetchCandidates(repo), catch: (error) => error });
+      if (!SLUG.test(repo)) continue;
+      // Per-repo key prefixes keep each lookup well under runs()'s 500-row cap.
+      for (const keyPrefix of [`nightly:${repo}#`, `issue/${repo}/`]) {
+        keys.push(...(yield* runs({ workflow: "issue-scout", keyPrefix })).map((run) => run.key));
+      }
+      fetched[repo] = yield* Effect.tryPromise({ try: () => fetchCandidates(repo), catch: (error) => error });
     }
     const pick = chooseNightly(repos, fetched, keys);
     if (!pick) return { started: null, reason: "no eligible agent-ready issue" };

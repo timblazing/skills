@@ -57,7 +57,7 @@ Object.assign(globalThis, {
     },
     runs: (filter) => eff(() => {
       assert.equal(filter.workflow, "issue-scout");
-      return [...scoutRuns.keys()].map((key) => ({ key }));
+      return [...scoutRuns.keys()].filter((key) => key.startsWith(filter.keyPrefix)).map((key) => ({ key }));
     }),
     // T3 returns the existing run for a key it has seen; it never starts that key again.
     start: (workflow, payload, options) => eff(() => {
@@ -173,7 +173,9 @@ function simulatedGitHub(t, { issues, prs = [] }) {
   const dir = mkdtempSync(join(tmpdir(), "nightly-test-"));
   writeFileSync(join(dir, "gh"), `#!${process.execPath}
 const args = process.argv.slice(2);
-if (args.includes("graphql")) console.log(JSON.stringify({ data: { repository: { issues: { nodes: ${JSON.stringify(issues)} } } } }));
+// Two pages, as gh --paginate --slurp returns them: the issue list split after its first entry.
+const nodes = ${JSON.stringify(issues)};
+if (args.includes("graphql")) console.log(JSON.stringify([nodes.slice(0, 1), nodes.slice(1)].map((page) => ({ data: { repository: { issues: { nodes: page } } } }))));
 else if (args.some((arg) => arg.includes("/pulls"))) console.log(JSON.stringify([${JSON.stringify(prs)}]));
 else process.exit(1);
 `, { mode: 0o755 });
@@ -239,4 +241,14 @@ test("a forced trigger picks the right issue, and a second trigger the same day 
   const next = await trigger("2026-12-03T08:00:00.000Z");
   assert.equal(next.started.key, "nightly:timblazing/proj#7");
   assert.deepEqual([...scoutRuns.keys()], ["nightly:timblazing/proj#5", "nightly:timblazing/proj#7"]);
+});
+
+test("a pick stored before a rollback does not start once the list is emptied", async (t) => {
+  simulatedGitHub(t, { issues: [issue(8, "2026-01-08T00:00:00Z")] });
+  reset([proj]);
+  // The server stored the night's pick, then stopped before start().
+  storeData.set("issue-scout-nightly/day/2026-12-04", { repo: proj, number: 8, url: "https://github.com/timblazing/proj/issues/8", key: "nightly:timblazing/proj#8" });
+  storeData.set("issue-scout-nightly/repos", []);
+  assert.deepEqual(await trigger("2026-12-04T08:00:00.000Z"), { skipped: "timblazing/proj is no longer opted in" });
+  assert.equal(starts.length, 0);
 });
