@@ -6,7 +6,7 @@ Goal: conserve Opus. Plan and judge with Opus; execute with Sonnet/Haiku via mod
 Classify the task, compare against the current model and effort, then act:
 - **Opus 5.5 (main session)** — frontend/UX design, deep planning, architecture, hard reasoning, orchestration.
 - **Sonnet 5.5 → `implementer`** — substantial coding, refactors, debugging, executing an approved plan.
-- **Haiku 4.5 → `quick-worker`** — searches, simple/mechanical edits, running tests, docs, parallel worker fan-out.
+- **Haiku → `quick-worker`** — searches, simple/mechanical edits, running tests, docs, parallel worker fan-out.
 - **Opus → `architect`** — architecture/design questions when the main session is not on Opus.
 
 ## Delegation
