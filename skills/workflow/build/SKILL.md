@@ -31,8 +31,10 @@ there are none, write one and put it in the PR body.
 **2. Build.** A fresh worktree has no dependencies: run the repo's install
 (`pnpm install --frozen-lockfile`, `bun install`, and the same in any nested
 package with its own lockfile) before tests, typecheck, or reading docs under
-`node_modules/`. On the Mac the shell is zsh with BSD tools: quote globs
-(`--include='*.ts'`) and write `sed -i ''`.
+`node_modules/`. Run it again after switching or rebasing branches when a
+lockfile changed: a missing module looks like a failing test. On the Mac the
+shell is zsh with BSD tools: quote globs (`--include='*.ts'`) and write
+`sed -i ''`.
 
 - Something is broken, failing, throwing or slow: call `diagnose`. No fix
   before it has a red loop.
@@ -64,6 +66,16 @@ what was asked.
 If your brief forbids subagents, you can't run `cross-review`: write
 "Cross-review: not run (brief forbade subagents)" in the PR and in your
 hand-back, and the parent that delegated to you runs it before the PR merges.
+Until it has run, keep the PR off the merge path: add the `no-automerge`
+label (`gh pr edit N --add-label no-automerge`; `gh label create
+no-automerge` first if the repo lacks it), and the parent removes it once
+cross-review's findings are fixed. PRs have merged mid-review and
+needed a second PR for the fixes.
+
+When you delegate parallel work that adds ADRs or migrations, give each
+brief its numbers up front (next free on main, then +1, +2). Parallel
+children each pick the same next number, and a re-check before push can't
+see a sibling that merges later.
 
 **5. Ship.** Before every push, `git fetch origin` and rebase on the default
 branch: main moves under parallel agents. Then re-check the numbers of any
@@ -72,8 +84,13 @@ same next number). Then read the branch name with `git branch --show-current`
 and push with `git push -u origin HEAD:<that name>`, because T3 can rename the
 worktree's branch mid-task and the branch may be checked out in another
 worktree. Run git as one plain command per shell call: worktree-isolated
-agents refuse git inside `&&` chains or `$(...)`. Before pushing a follow-up to an existing
-PR, check it's still open (`gh pr view --json state`); if it merged, open a
+agents refuse git inside `&&` chains or `$(...)`. The same guard refuses
+`cd … &&` chains, `sleep`, heredocs that write files, and scripts under
+`/tmp`: write files with the Write/Edit tools, put scratch scripts inside the
+worktree (delete them before committing), and wait with the tool's own wait
+(`agent-browser wait`). Stop a server you started by its PID, not
+`pkill -f`, whose pattern also matches the shell running it. Before pushing
+a follow-up to an existing PR, check it's still open (`gh pr view --json state`); if it merged, open a
 new PR from the default branch.
 `file-pr` (Agent/Risk header, Verification, Factory notes),
 then `babysit-pr` until CI is green and the review bots have nothing open.
