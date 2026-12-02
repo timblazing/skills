@@ -74,7 +74,7 @@ echo "  wrote $codex_md"
 
 # Claude Code settings: merge the shared keys from config/claude/settings.json
 # into ~/.claude/settings.json. Each shared top-level key replaces the local one.
-# Keys not in the shared file (hooks, statusLine, autoMode, anything a tool
+# Keys not in the shared file (hooks, statusLine, anything a tool
 # installed) are left alone, and the machine-local preferences below are never
 # written, even if someone adds them to the shared file. Skipped in CI.
 if [[ -z "${CI:-}" ]] && command -v python3 >/dev/null; then

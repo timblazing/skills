@@ -53,7 +53,7 @@
 
 ## Local machine
 - Never start Docker, Colima, Podman, OrbStack, Lima, or any other local VM or container runtime on this Mac. They use too many resources.
-- When asked to run something "isolated" or "not on my machine", use a remote sandbox (for example a Cloudflare Sandbox) or a throwaway scratch directory with its own npm cache. If neither fits, ask before choosing.
+- When asked to run something "isolated" or "not on my machine", use a Claude Code on the web session: a fresh cloud VM per session, included in my plan (claude.ai/code, or an `Agent` with `isolation: "remote"` from Claude Code). For a quick throwaway check, a scratch directory with its own npm cache is fine. Cloudflare Sandbox costs money; ask before using it.
 - Stop any server or background process you started once the user is done with it.
 - Clean up when work is merged or abandoned: delete merged branches (remote and local), remove worktrees you or subagents created, close browser sessions, and delete scratch files. Details: `build` "Cleaning up".
 

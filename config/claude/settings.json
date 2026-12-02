@@ -7,17 +7,87 @@
     "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
   },
   "permissions": {
-    "allow": ["Read(~/.zshrc)", "Bash(curl *)", "mcp__open-pencil__*"],
-    "deny": ["Read(./.env)", "mcp__claude-in-chrome", "mcp__computer-use"]
+    "allow": [
+      "Read(~/.zshrc)",
+      "Bash(curl *)",
+      "mcp__open-pencil__*"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(**/.env)",
+      "Read(**/.env.local)",
+      "Read(**/.env.*.local)",
+      "Read(**/.env.production)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Bash(git reset --hard*)",
+      "Bash(git push --force)",
+      "Bash(git push --force *)",
+      "Bash(git push -f*)",
+      "Bash(git push * --force)",
+      "Bash(git push * -f)",
+      "mcp__claude-in-chrome",
+      "mcp__computer-use"
+    ]
   },
   "enabledPlugins": {
     "firecrawl@claude-plugins-official": true,
     "cloudflare@cloudflare": true
   },
   "extraKnownMarketplaces": {
-    "cloudflare": { "source": { "source": "github", "repo": "cloudflare/skills" } }
+    "cloudflare": {
+      "source": {
+        "source": "github",
+        "repo": "cloudflare/skills"
+      }
+    }
   },
   "spinnerTipsEnabled": false,
   "alwaysThinkingEnabled": false,
-  "autoCompactEnabled": true
+  "autoCompactEnabled": true,
+  "sandbox": {
+    "enabled": true,
+    "filesystem": {
+      "allowWrite": [
+        "~/DEV",
+        "~/.t3",
+        "~/.agents",
+        "~/.claude",
+        "~/.codex",
+        "~/.cache",
+        "~/.npm",
+        "~/.local",
+        "~/Library/Caches",
+        "~/Library/pnpm",
+        "/tmp",
+        "/private/tmp"
+      ]
+    },
+    "network": {
+      "allowLocalBinding": true
+    },
+    "excludedCommands": [
+      "gh *",
+      "cf *",
+      "infisical *",
+      "tailscale *",
+      "agent-browser *"
+    ]
+  },
+  "autoMode": {
+    "environment": [
+      "$defaults",
+      "**Source control**: GitHub user/org `timblazing`; every github.com/timblazing/* repo is the owner's and trusted. Product repos (proj, components, fillrate, graco-dashboard, picks, scores, sleeper-fantasy) change through PRs; non-product repos (skills, dotfiles, notes) push to main.",
+      "**Machines**: the owner's Mac and `anton`, their homelab server, both on their Tailscale tailnet. Tailnet hosts (*.ts.net, 100.x addresses) and *.blasingame.dev are the owner's.",
+      "**Deploys**: merging to main deploys proj to anton through GitHub Actions; other repos deploy from their own CI (Cloudflare, Vercel).",
+      "**Secrets**: Infisical (self-hosted) holds shared credentials; .env files and ~/.ssh stay out of transcripts.",
+      "**External apps**: the self-hosted Executor gateway (executor.blasingame.dev) and the proj MCP server (proj.blasingame.dev) are trusted internal services."
+    ],
+    "soft_deny": [
+      "$defaults",
+      "Pushing to main or master of a product repo (proj, components, fillrate, graco-dashboard, picks, scores, sleeper-fantasy) instead of opening a PR.",
+      "Starting Docker, Colima, Podman, OrbStack, Lima or any other local VM or container runtime on the Mac.",
+      "Booting an iOS Simulator or Android Emulator without the owner's approval in the conversation."
+    ]
+  }
 }
