@@ -35,7 +35,7 @@ Done when every unblocked slice has a running crew thread.
 - 1–4 `options`. `label` ≤40 chars. `reply` ≤4000 is sent word for word as the owner's message, so write it as the instruction you'll act on.
 - Keep `-->` out of every string. A card that breaks a rule is dropped without a trace, so check it before posting.
 
-After posting a card, end your turn; the owner's answer arrives as your next message. A message equal to one of the card's replies answers that card.
+After posting a card, end your turn; the owner's answer arrives as your next message. The answer is one of the card's replies, followed by a `<!-- proj-card-answer "<id>" -->` tag naming the card it answers. If a card is still open long after you posted it, post it again with the same `id` so it stays in the owner's Inbox.
 
 **6. Merge.** Merge a PR only when the owner said "full send": in the channel, in a card's reply, or in the crew brief they approved. Otherwise hand it to them with a card (Merge / Hold), and merge with `gh pr merge --squash --delete-branch` once they pick Merge. Done when every slice's PR is merged or the owner holds it.
 
