@@ -50,6 +50,7 @@ rounds, review skipped for small changes, Greptile only on big PRs.
 | [leaving-pr-comments](skills/workflow/leaving-pr-comments) | (automatic) | Attribution format for agent-posted comments | tstack |
 | [modernize](skills/workflow/modernize) | "modernize" | Rebase an old PR and decide if it should still exist | tstack |
 | [takeover](skills/workflow/takeover) | "take over" | Finish someone else's PR, branch, or thread | tstack |
+| [captain](skills/workflow/captain) | "Use the captain skill for owner/repo" (proj's Agents page) | Run a project's channel: slice the request, launch crew threads (one PR each), post status, ask through decision cards | mine |
 
 ### Factory children (`skills/workflow/`)
 
