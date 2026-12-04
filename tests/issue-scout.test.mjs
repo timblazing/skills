@@ -19,11 +19,15 @@ const operation = function* (kind, name, args, effect) {
 };
 const agent = (name, args) => operation("agent", name, args);
 agent.try = agent;
+const step = (name, _, effect) => operation("step", name, {}, effect);
+step.try = (name, _, effect) => operation("step", name, {}, async () => {
+  try { return { outcome: "done", value: await effect() }; } catch (error) { return { outcome: "failed", reason: error.message }; }
+});
 Object.assign(globalThis, {
   T3: {
     workflow: (name, config, body) => name === "issue-scout" && versions.set(config.version, body),
     daily: () => ({}),
-    step: (name, _, effect) => operation("step", name, {}, effect),
+    step,
     agent,
     ask: (name, args) => operation("ask", name, args),
     stop: (reason) => operation("stop", reason),
@@ -321,4 +325,38 @@ test("nightly v4 proceeds without asking, and a resume after GitHub accepts the 
   assert.equal(pulls.length, 1);
   assert.match(pulls[0].body, /^Agent: .+\nRisk: (low|medium|high)\n/);
   assert.ok(pulls[0].body.includes(`Closes ${issue.url}`));
+});
+
+test("v5 ends as implementation-failed when the author reports it did not finish", async (t) => {
+  const fixture = repository(t);
+  const effects = [];
+  const journal = new Map([["implement", {
+    outcome: "done", thread: { threadId: "fixture-author" },
+    value: { title: "Incomplete", summary: "verification failed", verification: [], risk: "low", complete: false },
+  }]]);
+  const { result } = await proceed(fixture, { journal, effects, version: 5, payload: { ...issue, proceed: true }, waits: [] });
+  assert.equal(result.implementation.status, "implementation-failed");
+  assert.deepEqual(result.implementation.unresolvedFindings, ["Author did not finish: verification failed"]);
+  assert.ok(!effects.some((name) => name.startsWith("candidate/") || name.startsWith("review/")));
+});
+
+test("v5 ends as implementation-failed instead of pausing on a dirty worktree", async (t) => {
+  const fixture = repository(t);
+  const journal = new Map([["implement", {
+    outcome: "done", thread: { threadId: "fixture-author" },
+    value: { ...fixture.build("dirty"), complete: true },
+  }]]);
+  writeFileSync(join(fixture.worktree, "example.txt"), "uncommitted\n");
+  const { result } = await proceed(fixture, { journal, version: 5, payload: { ...issue, proceed: true }, waits: [] });
+  assert.equal(result.implementation.status, "implementation-failed");
+  assert.deepEqual(result.implementation.unresolvedFindings, ["The implementation worktree has uncommitted changes."]);
+});
+
+test("v4 still pauses on a dirty worktree", async (t) => {
+  const fixture = repository(t);
+  const journal = new Map([["implement", {
+    outcome: "done", thread: { threadId: "fixture-author" }, value: fixture.build("dirty"),
+  }]]);
+  writeFileSync(join(fixture.worktree, "example.txt"), "uncommitted\n");
+  await assert.rejects(proceed(fixture, { journal, version: 4, payload: { ...issue, proceed: true }, waits: [] }), /uncommitted/);
 });
