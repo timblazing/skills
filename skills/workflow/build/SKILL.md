@@ -14,6 +14,12 @@ never types these. A phase that doesn't apply is skipped silently.
 **1. Understand.** Read the issue and its comments (`github`), or the request.
 Then decide which case you're in:
 
+- *Trivial*: copy, styling, config or docs, under ~20 changed lines, no
+  logic or data shape. Take the fast lane: make the change, run the repo's
+  quickest check (typecheck, or lint on the touched files), push and open the
+  PR with `Risk: low`. No `tdd`, local build, `/code-review` or
+  `cross-review`; green CI is the gate. Anything you aren't sure is trivial
+  isn't.
 - *Clear and fits one PR*: go to Build. One PR means under ~400 changed
   lines, not counting lockfiles, generated files and snapshots. Bigger work
   is several PRs, stacked or in sequence.
@@ -56,12 +62,12 @@ merges:
 
 | Risk | Gate |
 |---|---|
-| low | CI green, and one review bot has reviewed the latest head with no open P0/P1 finding. Your own `/code-review` before pushing. |
-| medium | The low gate, plus `cross-review`. |
+| low | CI green. Your own `/code-review` before pushing (not for trivial changes). Don't wait for review bots; findings already on the latest head still get handled. |
+| medium | CI green, one review bot has reviewed the latest head with no open P0/P1 finding, plus `cross-review`. |
 | high | The medium gate, plus the owner reads the PR's Intent block (`file-pr`) before it merges. |
 
-Full-stop/full-send also call `cross-review` on a low-risk PR (it may skip
-a tiny one). Hand `cross-review` the issue so it can check the diff against
+Full-stop/full-send also call `cross-review` on a low-risk PR (it skips
+trivial ones). Hand `cross-review` the issue so it can check the diff against
 what was asked.
 If your brief forbids subagents, you can't run `cross-review`: write
 "Cross-review: not run (brief forbade subagents)" in the PR and in your

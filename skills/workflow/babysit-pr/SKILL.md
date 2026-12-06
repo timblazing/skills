@@ -15,8 +15,10 @@ Hand the PR to the user only when all of these hold on the latest head:
 
 - every required check is green (or the repo has no checks and your local
   checks passed);
-- every review bot that reviews this repo on its own, or that was requested
-  on this PR, has reviewed the latest head;
+- for `Risk: medium` or `high`: every review bot that reviews this repo on
+  its own, or that was requested on this PR, has reviewed the latest head.
+  A `Risk: low` PR doesn't wait for bots: hand it over once checks are green
+  (handle any findings already posted on the head);
 - no unresolved review threads: each finding is fixed, or answered with a
   written reason and resolved;
 - the body still matches the `file-pr` contract (`Agent:` and `Risk:` lines

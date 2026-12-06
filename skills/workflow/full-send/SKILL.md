@@ -99,7 +99,8 @@ Full confidence means all of these are true on the latest commit:
 - Required checks are green. With no CI, the repo's own checks pass locally
   and the output is in the PR.
 - Review bots that ran have finished, and each finding is fixed or dismissed
-  with a written reason.
+  with a written reason. On a `Risk: low` PR, don't wait for a bot that
+  hasn't posted yet (`build`'s review gate).
 - No human review still requests changes.
 - The branch is up to date with the default branch, and GitHub reports it as
   mergeable.
