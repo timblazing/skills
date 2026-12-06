@@ -51,6 +51,20 @@ Use `needs-input` when you are waiting for an answer and `done` when the work is
 
 A PR closes an issue when its body has `Closes #42` (also `Fixes`, `Resolves`).
 
+## Sub-issues and blockers
+
+Both are GraphQL mutations on node ids.
+
+```bash
+nid() { gh api repos/OWNER/REPO/issues/$1 -q .node_id; }
+# 43 becomes a sub-issue of 42
+gh api graphql -f query='mutation($p:ID!,$c:ID!){addSubIssue(input:{issueId:$p,subIssueId:$c}){subIssue{number}}}' -f p=$(nid 42) -f c=$(nid 43)
+# 44 is blocked by 43
+gh api graphql -f query='mutation($i:ID!,$b:ID!){addBlockedBy(input:{issueId:$i,blockingIssueId:$b}){issue{number}}}' -f i=$(nid 44) -f b=$(nid 43)
+```
+
+`issueDependenciesSummary { blockedBy }` on an issue counts its open blockers only. The nightly run's picker skips an `agent-ready` issue while that count is above zero, so always add the real link, not just a "Blocked by" line in the body.
+
 ## Triage
 
 1. `gh issue list --label needs-triage` (or the repo's equivalent).

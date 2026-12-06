@@ -51,7 +51,10 @@ Otherwise the plan **needs approval**.
 
 Create one issue per ticket with `gh`, blockers first, so later tickets can
 reference real numbers. Make each a sub-issue of the parent when there is one
-(`github` skill, `references/issues.md`). Never close or rewrite the parent.
+(`github` skill, `references/issues.md`), and add each blocker as a real
+GitHub "blocked by" link, not only a line in the body: the nightly run skips
+an issue while any blocker is open, which is what keeps tickets in order.
+Never close or rewrite the parent.
 
 Body:
 
@@ -82,7 +85,9 @@ the issue may wait days and the code will move.
   listing the tickets (title, blockers, one line each) and the reason it
   needs approval, ending with `<!-- proj-agent: needs-input -->`. In an
   interactive session, show the same list in chat and ask; on a yes,
-  relabel them `agent-ready`.
+  relabel all of them `agent-ready`, blocked ones included: the blocked-by
+  links hold them back until their blockers close, so no one relabels
+  tickets later.
 
 Add `ios` to any ticket that needs the mac.
 
