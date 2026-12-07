@@ -71,7 +71,9 @@
       "cf *",
       "infisical *",
       "tailscale *",
-      "agent-browser *"
+      "agent-browser *",
+      "pnpm install",
+      "pnpm install *"
     ]
   },
   "autoMode": {
