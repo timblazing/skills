@@ -60,6 +60,8 @@ If a later step needs real logins or extensions, switch to ui-qa's Helium mode.
 - A site that 403s headless Chrome (ESPN does, for images and APIs): export `AGENT_BROWSER_USER_AGENT` set to a normal desktop Chrome UA before shooting.
 
 - Find the dev server URL from the project (`package.json` scripts, terminal output, `.env`), and only start a server if none is running — leave servers you didn't start alone.
+- Parallel agents run dev servers too, so a 200 from a port proves nothing. When you start one, pin the port (Vite `--strictPort`), then check your server's PID owns it (`lsof -nP -iTCP:<port> -sTCP:LISTEN`) before shooting.
+- `--full` captures only the first viewport when the page scrolls inside a container (app shells with a sidebar inset). Content that animates in on intersection (charts) or a WebGL canvas below the fold shoots blank. For both, scroll the element into view with `agent-browser scrollintoview <selector>` and take a viewport or `--el` shot.
 - Wait for real content: if a shot shows a spinner/skeleton, re-run with `--wait 2000`.
 - WebGPU/three.js canvas renders black → re-run in a session opened with `--webgpu` (see `agent-browser skills get core`).
 - Touch media queries (`pointer: coarse`, `hover: none`) are not emulated; mention it if a design depends on them.

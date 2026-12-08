@@ -30,7 +30,7 @@ $SHOT http://localhost:3000/pricing       --both --hidpi --out "$DIR" --name aft
 # element-level: add --el ".pricing-card"; dark mode: add --dark
 ```
 
-Defaults: desktop + phone (iPhone 16), viewport only. `--full` only if asked. Read every image before committing to confirm it shows the change (no spinners, no cookie banners covering it, same scroll position before vs after).
+Defaults: desktop + phone (iPhone 16), viewport only. `--full` only if asked. Read every image before committing to confirm it shows the change (no spinners, no cookie banners covering it, same scroll position before vs after). A production "before" shows real data: crop or use `--el` so nothing private (a project's Scratchpad, personal notes, tokens) lands in the repo.
 
 For interaction changes, also record a short clip: `agent-browser record start "$DIR/after-flow.webm" <url>` … `record stop`, and link it (videos don't play inline from repo links).
 

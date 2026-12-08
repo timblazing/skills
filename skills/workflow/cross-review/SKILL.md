@@ -28,6 +28,11 @@ Routes, in order:
    medium effort in `target.options`. New `clientRequestId` per round. Save
    `taskId`. Never use `t3_thread_send`, `create_threads`, or
    `t3_thread_launch` for review.
+   If the reviewer fails on a rate or usage limit (HTTP 429, "usage limit"),
+   retry once on another instance of the same provider that
+   `orchestrator_capabilities` lists, such as Claude API (Proxy)
+   (`claudeAgent_anthropic_api`) for Claude. Fall back to step 2 only when
+   no such instance is listed or it fails too.
 2. **Outside T3:** Codex has no route to Claude and Claude Code has no route
    to Sol. Fall back to a fresh same-provider reviewer: the `sol_reviewer`
    agent in Codex, the `architect` agent in Claude Code. Label the report

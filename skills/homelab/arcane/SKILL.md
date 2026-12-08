@@ -52,6 +52,7 @@ External Compose files live in `~/docker/<app>/` on raygun and anton, and `/mnt/
 ## API conventions (verified on v3.2.0)
 
 - v3 renamed environments to **agents**: per-environment routes are `/agents/{id}/...` (for example `/agents/{id}/containers`, `/agents/{id}/images/updates/summary`, `/agents/{id}/events`, `/agents/{id}/gitops/syncs`).
+- The batch image-update check on an edge environment needs `?action=all`; without it the proxy answers `invalid action: `.
 
 - OpenAPI paths omit the `/api` prefix, but HTTP requests use `$ARCANE_URL/api/...`.
 - API-key security scheme: `X-API-Key`.

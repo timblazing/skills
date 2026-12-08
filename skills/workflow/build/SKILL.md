@@ -95,7 +95,18 @@ agents refuse git inside `&&` chains or `$(...)`. The same guard refuses
 `/tmp`: write files with the Write/Edit tools, put scratch scripts inside the
 worktree (delete them before committing), and wait with the tool's own wait
 (`agent-browser wait`). Stop a server you started by its PID, not
-`pkill -f`, whose pattern also matches the shell running it. Before pushing
+`pkill -f`, whose pattern also matches the shell running it.
+
+The Claude Code Bash sandbox (on for the Mac) runs `gh`, `cf`,
+`agent-browser`, `pnpm install` and the other `excludedCommands` in the
+shared settings outside it only when the call is that command alone: a `cd`,
+a redirect to a file or a `$(...)` keeps the whole call sandboxed, and `gh`
+then fails with an x509 TLS error. Use `gh -R owner/repo`, `--body-file` and
+`--jq` instead. Still sandboxed and known to fail: `git switch -c` can't write
+the main checkout's `.git/config` (push with `-u` outside the sandbox to set
+the upstream), Node can't resolve tailnet names, and `$TMPDIR` differs between
+sandboxed and unsandboxed calls, so keep scratch files in the worktree.
+Rerun those with the sandbox off rather than working around them. Before pushing
 a follow-up to an existing PR, check it's still open (`gh pr view --json state`); if it merged, open a
 new PR from the default branch.
 `file-pr` (Agent/Risk header, Verification, Factory notes),
