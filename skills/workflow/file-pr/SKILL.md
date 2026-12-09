@@ -38,15 +38,11 @@ Risk: <low|medium|high>
 **Intent:** <one sentence: what this PR is for>
 **Must not break:** <the behaviours a reviewer should check survive>
 
-<what changed>
+<what changed, plus word counts per screen when UI copy changed>
 
 ## Verification
 
 <commands run and their results>
-
-## Before/after
-
-<screenshots, UI changes only; word count per screen when copy changed, e.g. Waitlist: 51 → 15 words>
 
 ## Preview
 
@@ -106,8 +102,11 @@ GOOD
 **Verification**: the commands you ran and what they printed (pass/fail,
 counts), plus what still needs checking by hand.
 
-**Before/after** and **Preview**: include only when they apply; drop the
-heading otherwise. Screenshots go in with `ui-evidence`.
+**Before/after**: insert `## Before/after` after Verification only for frontend
+work with screenshots to embed. Use `ui-evidence` and embed only the screenshots
+in the section. Omit the section otherwise. Report UI word counts under what changed.
+
+**Preview**: include only when a preview applies.
 
 No bot @-mentions anywhere in the title or body (see the `github` skill).
 

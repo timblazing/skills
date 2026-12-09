@@ -25,7 +25,7 @@ gh issue create --title "Login ignores ?next=" --body-file /tmp/issue.md --label
 Use `--body-file` for anything multi-line. Bug body: what happens, steps to reproduce, expected, actual, environment or error output. Feature body: the problem it solves, the proposed behaviour, alternatives if any. Skip sections with nothing to say.
 
 - Don't @-mention bots or people in the body (see the rules in `SKILL.md`).
-- Screenshots: `github-issue-images`, uploaded before you create the issue.
+- Include `## Before/after` only for frontend work with screenshots to embed. Its body contains only screenshots. Otherwise omit the section. Use `github-issue-images` to upload screenshots before filing.
 - In a repo whose issues feed proj, the issue is the only backlog: don't keep local TODO lists instead.
 
 ## Manage
