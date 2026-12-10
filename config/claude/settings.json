@@ -64,7 +64,8 @@
       ]
     },
     "network": {
-      "allowLocalBinding": true
+      "allowLocalBinding": true,
+      "allowMachLookup": ["com.apple.trustd.agent"]
     },
     "excludedCommands": [
       "gh *",

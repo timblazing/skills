@@ -100,9 +100,11 @@ worktree (delete them before committing), and wait with the tool's own wait
 The Claude Code Bash sandbox (on for the Mac) runs `gh`, `cf`,
 `agent-browser`, `pnpm install` and the other `excludedCommands` in the
 shared settings outside it only when the call is that command alone: a `cd`,
-a redirect to a file or a `$(...)` keeps the whole call sandboxed, and `gh`
-then fails with an x509 TLS error. Use `gh -R owner/repo`, `--body-file` and
-`--jq` instead. Still sandboxed and known to fail: `git switch -c` can't write
+a redirect to a file or a `$(...)` keeps the whole call sandboxed. The shared
+settings allow `com.apple.trustd.agent` (`sandbox.network.allowMachLookup`) so
+a sandboxed `gh` can verify TLS; if it still fails with an x509 error, the
+machine's `~/.claude/settings.json` predates that (rerun `install.sh`). Prefer
+`gh -R owner/repo`, `--body-file` and `--jq` anyway. Still sandboxed and known to fail: `git switch -c` can't write
 the main checkout's `.git/config` (push with `-u` outside the sandbox to set
 the upstream), Node can't resolve tailnet names, and `$TMPDIR` differs between
 sandboxed and unsandboxed calls, so keep scratch files in the worktree.
