@@ -124,6 +124,15 @@ used up, the REST limit is separate and usually still has room. Use
 
 ## Reviews
 
+Greptile does not post its review as a comment. It writes a summary block
+into the **PR body** (`<!-- greptile_comment -->`, "Confidence Score: N/5",
+"Last reviewed commit: …") and adds a `Greptile Review` check run, plus inline
+threads for findings. It has reviewed the head when that check run on the
+head is done or the body block's "Last reviewed commit" is the head. A
+T3 watch wake doesn't fire for body edits, so read the body and check runs
+(`gh api repos/<owner>/<repo>/pulls/<n> --jq .body`) before saying you are
+waiting on Greptile. `pr-wait` reads the body block for you.
+
 Only act on checks and comments newer than the latest push. Verify every bot
 finding against the source before changing code. Fix real findings and CI
 failures, distinguish repository failures from infrastructure flakes, and reply

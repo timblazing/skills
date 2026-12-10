@@ -83,7 +83,7 @@ query($owner: String!, $name: String!, $number: Int!) {
   viewer { login }
   repository(owner: $owner, name: $name) {
     pullRequest(number: $number) {
-      url state headRefOid baseRefName mergeStateStatus
+      url body state headRefOid baseRefName mergeStateStatus
       author { login }
       baseRef { target { oid } }
       comments(last: 100) { nodes { id url body author { login __typename } } }
@@ -358,6 +358,12 @@ class Watcher:
         short = head[:7]
         mine = {who(pr)[0], pr["viewer"]}
         comments = pr["comments"]["nodes"]
+        # Greptile writes its summary into the PR body (a <!-- greptile_comment --> block naming the
+        # last reviewed commit), not a comment. Treat that block as a Greptile summary comment.
+        if "greptile_comment" in (pr.get("body") or ""):
+            block = pr["body"][pr["body"].index("greptile_comment"):]
+            comments = comments + [{"id": "pr-body-greptile", "url": pr["url"], "body": block,
+                                    "author": {"login": "greptile-apps", "__typename": "Bot"}}]
         reviews = pr["reviews"]["nodes"]
         threads = pr["reviewThreads"]["nodes"]
         self.events = 0
