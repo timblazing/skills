@@ -119,7 +119,7 @@ This repo is my home repo: everything that steers an agent lives here, and every
 
 | File in this repo | Installed as | Read by |
 | --- | --- | --- |
-| `config/AGENTS.md` | `~/.agents/AGENTS.md`, linked as `~/.claude/CLAUDE.md` and `~/.gemini/config/AGENTS.md` | Every Claude Code, Codex and Antigravity session |
+| `config/AGENTS.md` | `~/.agents/AGENTS.md`, linked as `~/.claude/CLAUDE.md` and `~/.gemini/AGENTS.md` | Every Claude Code, Codex and Antigravity session |
 | `config/codex/AGENTS.md` | appended to the above to make `~/.codex/AGENTS.md` (a generated file, so re-run `install.sh` after editing) | Codex only: model routing, Sol subagents |
 | `config/claude/rules/model-routing.md` | `~/.claude/rules/` | Claude Code only: Opus plans, Sonnet and Haiku subagents do the work |
 | `config/claude/agents/*.md` | `~/.claude/agents/` | Claude Code subagents (architect, implementer, quick-worker) |

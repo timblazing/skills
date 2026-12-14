@@ -57,12 +57,17 @@ for p in "$agents"/* "$claude"/* "$gemini"/*; do
 done
 
 # Shared agent instructions and Claude Code config. ~/.claude/CLAUDE.md and
-# Antigravity's global rules (~/.gemini/config/AGENTS.md) link to
-# ~/.agents/AGENTS.md; ~/.codex/AGENTS.md is generated below.
+# Antigravity's global rules (~/.gemini/AGENTS.md, which both standalone agy
+# and T3 Code's isolated GEMINI_HOME link) point to ~/.agents/AGENTS.md;
+# ~/.codex/AGENTS.md is generated below.
 mkdir -p "$HOME/.codex" "$HOME/.claude/rules" "$HOME/.claude/agents"
 link "$repo/config/AGENTS.md" "$HOME/.agents/AGENTS.md" config
 link "../.agents/AGENTS.md" "$HOME/.claude/CLAUDE.md" config
-link "../../.agents/AGENTS.md" "$HOME/.gemini/config/AGENTS.md" config
+link "../.agents/AGENTS.md" "$HOME/.gemini/AGENTS.md" config
+if [[ -L "$HOME/.gemini/config/AGENTS.md" && "$(readlink "$HOME/.gemini/config/AGENTS.md")" == "../../.agents/AGENTS.md" ]]; then
+  rm "$HOME/.gemini/config/AGENTS.md"
+  echo "  pruned $HOME/.gemini/config/AGENTS.md"
+fi
 link "$repo/config/repos.md" "$HOME/.agents/repos.md" config
 # The shared Sol model preference. Edit config/sol.json, then sync. It is
 # validated here and published as ~/.agents/sol.json only after the Codex
