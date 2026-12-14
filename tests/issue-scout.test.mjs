@@ -394,7 +394,7 @@ test("v6 uses the configured Sol model for assess and implement and attributes t
   assert.equal(result.implementation.status, "checks-passing");
   const { pulls } = fixture.published();
   assert.equal(pulls.length, 1);
-  assert.match(pulls[0].body, /^Agent: Codex \| T3 Code \| GPT-9 Sol\nRisk: medium\n/);
+  assert.match(pulls[0].body, /^Agent: Codex \| T3 Code \| GPT-9 Sol \(gpt-9-sol\)\nRisk: medium\n/);
   assert.match(pulls[0].body, /reviewed this commit independently with Claude Opus 5\.5/);
 });
 

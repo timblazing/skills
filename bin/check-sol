@@ -64,7 +64,7 @@ def check_t3(pref, source, provider):
         data = load_json(text, "input")
         if isinstance(data, dict) and "error" in data:
             raise ValueError(f"host returned an error: {data['error']}")
-        providers = data["providers"]
+        providers = [x for x in (data["providers"] or []) if isinstance(x, dict)]
     except Exception as e:
         return out("fail", f"t3: unreachable/unreadable: {e}. Check the host is up and paired, then re-run orchestrator_capabilities and save its output.")
     p = next((x for x in providers if x.get("providerInstanceId") == provider), None)
@@ -73,13 +73,13 @@ def check_t3(pref, source, provider):
         return out("fail", f"t3: provider instance {provider} not found (have: {have}). Add or enable it in T3 settings, or pass --provider.")
     if p.get("constraints"):
         return out("fail", f"t3: provider {provider} is unavailable ({'; '.join(str(c).rstrip('.') for c in p['constraints'])}). Enable it in T3 settings.")
-    models = {m.get("id"): m for m in p.get("models", [])}
+    models = {m.get("id"): m for m in (p.get("models") or []) if isinstance(m, dict)}
     m = models.get(pref["model"])
     if not m:
         out("fail", f"t3: {provider} does not list {pref['model']}. Wait for T3 to offer it, or pick another model in config/sol.json.")
     else:
-        opt = next((o for o in m.get("options", []) if o.get("id") == "reasoningEffort"), None)
-        values = (opt or {}).get("values", [])
+        opt = next((o for o in (m.get("options") or []) if isinstance(o, dict) and o.get("id") == "reasoningEffort"), None)
+        values = (opt or {}).get("values") or []
         if pref["effort"] not in values:
             out("fail", f"t3: {pref['model']} on {provider} does not support effort {pref['effort']} (offers: {', '.join(map(str, values)) or 'none'}). Change effort in config/sol.json.")
         else:

@@ -454,7 +454,8 @@ const implement = Effect.fn(function* ({ version, sol, target, url, report, risk
       }
       const prior = published;
       const publication = yield* step(`publish/${round}`, { returns: Publication },
-        commandEffect(() => publish(target, runId, url, build, candidate, nextRisk, prior, sol.label)));
+        commandEffect(() => publish(target, runId, url, build, candidate, nextRisk, prior,
+          version >= 6 ? `${sol.label} (${sol.model})` : sol.label)));
       published = { ...publication, risk: nextRisk };
       const address = { project: target.project, url: publication.url };
       const { current, timedOut, changed } = yield* waitForChecks(round, address, candidate.head);
@@ -486,7 +487,7 @@ const implement = Effect.fn(function* ({ version, sol, target, url, report, risk
 scout(2);
 scout(3);
 scout(4);
-scout(5);
+const scoutV5 = scout(5);
 const scoutV6 = scout(6);
 
 /* ------------------------------ nightly pilot -------------------------------- */
@@ -554,7 +555,7 @@ const Picked = Schema.Struct({ started: Schema.NullOr(Started), reason: Schema.S
 
 // One start per night. The day's pick is stored before the start, so a crash, a resume or a second trigger the same
 // day starts the same key again, which T3 answers with the run that already exists.
-const pickTonight = (day) => Effect.gen(function* () {
+const pickTonight = (day, scoutDefinition) => Effect.gen(function* () {
   const tonight = store.entry(`issue-scout-nightly/day/${day}`, Started);
   const prior = yield* tonight.get;
   const repos = Option.getOrElse(yield* store.entry(NIGHTLY_REPOS, Schema.Array(Schema.String)).get, () => []);
@@ -579,19 +580,23 @@ const pickTonight = (day) => Effect.gen(function* () {
     if (!pick) return { started: null, reason: "no eligible agent-ready issue" };
     chosen = Option.getOrElse(yield* tonight.update((current) => Option.isSome(current) ? current.value : pick), () => pick);
   }
-  yield* start(scoutV6, { url: chosen.url, proceed: true }, { key: chosen.key, subject: chosen.url });
+  yield* start(scoutDefinition, { url: chosen.url, proceed: true }, { key: chosen.key, subject: chosen.url });
   return { started: chosen, reason: Option.isSome(prior) ? "already started today" : "started" };
 });
 
-workflow(
+// v1 starts scout v5 and stays for its unfinished runs (a resume before the pick step finished must not switch the
+// child to v6). v2, the highest version, takes the trigger and starts scout v6.
+const nightly = (version, scoutDefinition) => workflow(
   "issue-scout-nightly",
-  { version: 1, payload: Tick, triggers: [daily("02:00")], concurrency: 1 },
+  { version, payload: Tick, triggers: [daily("02:00")], concurrency: 1 },
   Effect.fn(function* (tick) {
     const day = String(tick.scheduledAt).slice(0, 10);
     yield* title(`Nightly ${day}`);
     yield* tags(["nightly"]);
-    const picked = yield* step("pick", { returns: Picked }, pickTonight(day));
+    const picked = yield* step("pick", { returns: Picked }, pickTonight(day, scoutDefinition));
     if (!picked.started) return yield* skip(picked.reason);
     return picked;
   }),
 );
+nightly(1, scoutV5);
+nightly(2, scoutV6);
