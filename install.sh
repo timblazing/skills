@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Link every skill in ./skills into ~/.agents/skills (Codex and other agents)
-# and ~/.claude/skills (Claude Code). Safe to re-run after every `git pull`.
+# Link every skill in ./skills into ~/.agents/skills (Codex and other agents),
+# ~/.claude/skills (Claude Code) and ~/.gemini/config/skills (Antigravity).
+# Safe to re-run after every `git pull`.
 #
 # Per-machine opt-outs: list skill names, one per line, in
 #   ~/.config/agent-skills/skip
@@ -13,10 +14,11 @@ set -euo pipefail
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 agents="$HOME/.agents/skills"
 claude="$HOME/.claude/skills"
+gemini="$HOME/.gemini/config/skills"
 skip_file="${XDG_CONFIG_HOME:-$HOME/.config}/agent-skills/skip"
 backup="$HOME/.agents/backups/$(date +%Y%m%d-%H%M%S)"
 
-mkdir -p "$agents" "$claude"
+mkdir -p "$agents" "$claude" "$gemini"
 
 skipped() { [[ -f "$skip_file" ]] && grep -qxF "$1" "$skip_file"; }
 
@@ -39,25 +41,28 @@ while IFS= read -r skill_file; do
   dir="$(dirname "$skill_file")"
   name="$(basename "$dir")"
   if skipped "$name"; then
-    for p in "$claude/$name" "$agents/$name"; do
+    for p in "$claude/$name" "$gemini/$name" "$agents/$name"; do
       [[ -L "$p" ]] && rm "$p" && echo "  unlinked $p (skipped)"
     done
     continue
   fi
   link "$dir" "$agents/$name" agents
   link "../../.agents/skills/$name" "$claude/$name" claude
+  link "../../../.agents/skills/$name" "$gemini/$name" gemini
 done < <(find "$repo/skills" -mindepth 2 -name SKILL.md -print | sort)
 
 # Remove links to skills that were deleted from the repo.
-for p in "$agents"/* "$claude"/*; do
+for p in "$agents"/* "$claude"/* "$gemini"/*; do
   [[ -L "$p" && ! -e "$p" ]] && rm "$p" && echo "  pruned $p"
 done
 
-# Shared agent instructions and Claude Code config. ~/.claude/CLAUDE.md links to
+# Shared agent instructions and Claude Code config. ~/.claude/CLAUDE.md and
+# Antigravity's global rules (~/.gemini/config/AGENTS.md) link to
 # ~/.agents/AGENTS.md; ~/.codex/AGENTS.md is generated below.
 mkdir -p "$HOME/.codex" "$HOME/.claude/rules" "$HOME/.claude/agents"
 link "$repo/config/AGENTS.md" "$HOME/.agents/AGENTS.md" config
 link "../.agents/AGENTS.md" "$HOME/.claude/CLAUDE.md" config
+link "../../.agents/AGENTS.md" "$HOME/.gemini/config/AGENTS.md" config
 link "$repo/config/repos.md" "$HOME/.agents/repos.md" config
 
 # Codex reads one file, so ~/.codex/AGENTS.md is generated: the shared
