@@ -46,37 +46,7 @@
   "alwaysThinkingEnabled": false,
   "autoCompactEnabled": true,
   "sandbox": {
-    "enabled": true,
-    "filesystem": {
-      "allowWrite": [
-        "~/DEV",
-        "~/.t3",
-        "~/.agents",
-        "~/.claude",
-        "~/.codex",
-        "~/.cache",
-        "~/.npm",
-        "~/.bun",
-        "~/.local",
-        "~/Library/Caches",
-        "~/Library/pnpm",
-        "/tmp",
-        "/private/tmp"
-      ]
-    },
-    "network": {
-      "allowLocalBinding": true,
-      "allowMachLookup": ["com.apple.trustd.agent"]
-    },
-    "excludedCommands": [
-      "gh *",
-      "cf *",
-      "infisical *",
-      "tailscale *",
-      "agent-browser *",
-      "pnpm install",
-      "pnpm install *"
-    ]
+    "enabled": false
   },
   "autoMode": {
     "environment": [
