@@ -13,7 +13,7 @@ Read this when a task spans projects, agent configuration, infrastructure or ext
 
 ## How the parts connect
 
-`install.sh` makes skills and steering files available to Claude Code and Codex. T3 sessions load the installed instructions and the current repo's instructions. Cross-repo work starts in the skills T3 project, uses the repo map, and keeps changes in each owning repo. A T3 project does not require registration in proj.
+`install.sh` makes skills and steering files available to Claude Code, Codex and Antigravity. T3 sessions load the installed instructions and the current repo's instructions. Cross-repo work starts in the skills T3 project, uses the repo map, and keeps changes in each owning repo. A T3 project does not require registration in proj.
 
 proj reads GitHub state and registered repos' Markdown, receives agent activity, and presents results. Its MCP provides read-only access to those mirrors. It also acts as a paired T3 client; T3 owns execution of interactive sessions. Skills remains outside proj's project registry, so agents read this map through filesystem pointers or GitHub. The project Docs UI remains hidden.
 

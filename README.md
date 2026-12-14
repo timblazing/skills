@@ -88,7 +88,8 @@ git clone https://github.com/timblazing/skills.git ~/DEV/github/skills
 ```
 
 `install.sh` symlinks each skill in `skills/` (including categorized folders)
-into `~/.agents/skills/<name>`, then links `~/.claude/skills/<name>` to that.
+into `~/.agents/skills/<name>`, then links `~/.claude/skills/<name>` and
+`~/.gemini/config/skills/<name>` (Antigravity's global skills) to that.
 It also installs the steering files below. Edit them in the repo, then commit and push.
 You can re-run it any time. Anything already at one of those paths gets moved
 to `~/.agents/backups/` rather than deleted.
@@ -118,14 +119,14 @@ This repo is my home repo: everything that steers an agent lives here, and every
 
 | File in this repo | Installed as | Read by |
 | --- | --- | --- |
-| `config/AGENTS.md` | `~/.agents/AGENTS.md`, linked as `~/.claude/CLAUDE.md` | Every Claude Code and Codex session |
+| `config/AGENTS.md` | `~/.agents/AGENTS.md`, linked as `~/.claude/CLAUDE.md` and `~/.gemini/config/AGENTS.md` | Every Claude Code, Codex and Antigravity session |
 | `config/codex/AGENTS.md` | appended to the above to make `~/.codex/AGENTS.md` (a generated file, so re-run `install.sh` after editing) | Codex only: model routing, Sol subagents |
 | `config/claude/rules/model-routing.md` | `~/.claude/rules/` | Claude Code only: Opus plans, Sonnet and Haiku subagents do the work |
 | `config/claude/agents/*.md` | `~/.claude/agents/` | Claude Code subagents (architect, implementer, quick-worker) |
 | `config/codex/agents/*.toml` | `~/.codex/agents/` | Codex subagents (sol_engineer, sol_researcher, sol_reviewer) |
 | `config/claude/settings.json` | merged into `~/.claude/settings.json` | Claude Code: shared configuration; see settings ownership below |
 | `config/repos.md` | `~/.agents/repos.md` | Agents working across repos: where each repo is and what it is |
-| `skills/**/SKILL.md` | `~/.agents/skills/`, `~/.claude/skills/` | Every agent: the descriptions decide when a skill loads |
+| `skills/**/SKILL.md` | `~/.agents/skills/`, `~/.claude/skills/`, `~/.gemini/config/skills/` | Every agent: the descriptions decide when a skill loads |
 
 Steering files that don't live here:
 
