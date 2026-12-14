@@ -1,6 +1,6 @@
 # Writing Agent Briefs
 
-An agent brief is a structured comment posted on a GitHub issue or PR when it moves to `agent-ready`. It is the authoritative specification that an AFK agent will work from. The original body and discussion are context: the agent brief is the contract.
+An agent brief is the body of an issue filed `agent-ready`, or a comment posted on an existing issue or PR when it moves to `agent-ready`. It is the authoritative specification that an AFK agent will work from. The original body and discussion are context: the agent brief is the contract.
 
 The brief states **what the agent should do**, which stretches to both surfaces: for an issue, that's building the change from nothing; for a PR, it's what's left to do *to the existing diff*: finish it, close gaps, address review points. Same principles either way; the PR example below shows the difference.
 
@@ -38,33 +38,38 @@ State what is out of scope. This prevents the agent from gold-plating or making 
 
 ## Template
 
+The one brief template. `proj`, `github` and `triage` file and triage issues with it; `plan`'s tickets follow the same rules with their own parent and blocker sections.
+
 ```markdown
-## Agent Brief
+## Agent brief
 
-**Category:** bug / enhancement
-**Summary:** one-line description of what needs to happen
+**Summary:** <one line>
 
-**Current behavior:**
-Describe what happens now. For bugs, this is the broken behavior.
-For enhancements, this is the status quo the feature builds on.
+**Now:** <current behaviour; for a bug, the broken behaviour and how to reproduce it>
 
-**Desired behavior:**
-Describe what should happen after the agent's work is complete.
-Be specific about edge cases and error conditions.
+**Wanted:** <behaviour after the change, including edge cases and errors>
 
-**Key interfaces:**
-- `TypeName`: what needs to change and why
-- `functionName()` return type: what it currently returns vs what it should return
-- Config shape: any new configuration options needed
+**Key interfaces:** <types, functions, routes or config the change goes through>
 
 **Acceptance criteria:**
-- [ ] Specific, testable criterion 1
-- [ ] Specific, testable criterion 2
-- [ ] Specific, testable criterion 3
+- [ ] <provable by a test or `verify`: the command or case that shows it>
+- [ ] <independently checkable>
+
+**Agent decides:** <routine choices left to the implementing agent, with any bounds; omit if none>
 
 **Out of scope:**
-- Thing that should NOT be changed or addressed in this issue
-- Adjacent feature that might seem related but is separate
+- <adjacent things to leave alone>
+
+**Risk:** <low|medium|high, per file-pr>
+```
+
+A brief earns `agent-ready` only when at least one acceptance criterion is a check a test or the repo's `verify` can prove (a command, a test case, an observable output).
+
+An issue that has to wait on the owner (parked on request, or filed by an unattended run) is labelled `triage` and adds the decisions still missing, so the next triage pass asks them instead of rediscovering them. A parked idea may leave fields it can't fill yet; the questions say what is missing. Once the questions are answered, fold the answers into the brief and drop the section:
+
+```markdown
+## Open questions
+1. <a decision only the owner can make, with your recommended answer>
 ```
 
 ## Examples
@@ -72,17 +77,16 @@ Be specific about edge cases and error conditions.
 ### Good agent brief (bug)
 
 ```markdown
-## Agent Brief
+## Agent brief
 
-**Category:** bug
 **Summary:** Skill description truncation drops mid-word, producing broken output
 
-**Current behavior:**
+**Now:**
 When a skill description exceeds 1024 characters, it is truncated at exactly
 1024 characters regardless of word boundaries. This produces descriptions
 that end mid-word (e.g. "Use when the user wants to confi").
 
-**Desired behavior:**
+**Wanted:**
 Truncation should break at the last word boundary before 1024 characters
 and append "..." to indicate truncation.
 
@@ -107,18 +111,17 @@ and append "..." to indicate truncation.
 ### Good agent brief (enhancement)
 
 ```markdown
-## Agent Brief
+## Agent brief
 
-**Category:** enhancement
 **Summary:** Add `.out-of-scope/` directory support for tracking rejected feature requests
 
-**Current behavior:**
+**Now:**
 When a feature request is rejected, the issue is closed with a `wontfix` label
 and a comment. There is no persistent record of the decision or reasoning.
 Future similar requests require the maintainer to recall or search for the
 prior discussion.
 
-**Desired behavior:**
+**Wanted:**
 Rejected feature requests should be documented in `.out-of-scope/<concept>.md`
 files that capture the decision, reasoning, and links to all issues that
 requested the feature. When triaging new issues, these files should be
@@ -150,18 +153,17 @@ checked for matches.
 For a PR, "Current behavior" describes the state of the diff, and the brief asks the agent to finish or fix it rather than build from scratch.
 
 ```markdown
-## Agent Brief
+## Agent brief
 
-**Category:** enhancement
 **Summary:** Finish the contributor's `--json` output flag for `triage list`
 
-**Current behavior:**
+**Now:**
 The PR adds a `--json` flag that serializes the issue list to JSON. The happy
 path works and the diff matches the project's command structure. Two gaps
 remain: errors are still printed as human text (not JSON), and the new flag has
 no test coverage.
 
-**Desired behavior:**
+**Wanted:**
 With `--json`, all output (including errors) is well-formed JSON on stdout,
 and the command's exit codes are unchanged. The existing human-readable output
 is untouched when the flag is absent.
@@ -185,7 +187,7 @@ is untouched when the flag is absent.
 ### Bad agent brief
 
 ```markdown
-## Agent Brief
+## Agent brief
 
 **Summary:** Fix the triage bug
 
@@ -199,7 +201,6 @@ The function around line 150 has the issue.
 ```
 
 This is bad because:
-- No category
 - Vague description ("the triage thing is broken")
 - References file paths and line numbers that will go stale
 - No acceptance criteria

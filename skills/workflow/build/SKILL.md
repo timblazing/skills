@@ -12,7 +12,8 @@ never types these. A phase that doesn't apply is skipped silently.
 ## Phases
 
 **1. Understand.** Read the issue and its comments (`github`), or the request.
-Then decide which case you're in:
+An issue still labelled `triage` goes through `triage` first, in this thread;
+carry on here once its brief is ready. Then decide which case you're in:
 
 - *Trivial*: copy, styling, config or docs, under ~20 changed lines, no
   logic or data shape. Take the fast lane: make the change, run the repo's
