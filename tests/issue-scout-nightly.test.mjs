@@ -84,7 +84,7 @@ Object.assign(globalThis, {
 const { pickNightlyIssue, chooseNightly, takenIssues } = await import("../workflows/issue-scout.ts");
 
 const nightly = definitions.get("issue-scout-nightly@1");
-const scoutV5 = definitions.get("issue-scout@5").handle;
+const scoutV6 = definitions.get("issue-scout@6").handle;
 
 /* ------------------------- picker (ported from proj) ------------------------- */
 
@@ -227,7 +227,7 @@ test("a forced trigger picks the right issue, and a second trigger the same day 
   assert.equal(first.reason, "started");
   assert.deepEqual(first.started, { repo: proj, number: 5, url: "https://github.com/timblazing/proj/issues/5", key: "nightly:timblazing/proj#5" });
   assert.deepEqual(starts[0], {
-    workflow: scoutV5,
+    workflow: scoutV6,
     payload: { url: "https://github.com/timblazing/proj/issues/5", proceed: true },
     options: { key: "nightly:timblazing/proj#5", subject: "https://github.com/timblazing/proj/issues/5" },
   });

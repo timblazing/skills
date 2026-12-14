@@ -360,3 +360,69 @@ test("v4 still pauses on a dirty worktree", async (t) => {
   writeFileSync(join(fixture.worktree, "example.txt"), "uncommitted\n");
   await assert.rejects(proceed(fixture, { journal, version: 4, payload: { ...issue, proceed: true }, waits: [] }), /uncommitted/);
 });
+
+// v6: the Sol model comes from ~/.agents/sol.json, read once in a journaled step.
+function solHome(t, sol) {
+  const home = mkdtempSync(join(tmpdir(), "scout-home-"));
+  const previous = process.env.HOME;
+  process.env.HOME = home;
+  t.after(() => { process.env.HOME = previous; rmSync(home, { recursive: true, force: true }); });
+  const write = (value) => {
+    mkdirSync(join(home, ".agents"), { recursive: true });
+    writeFileSync(join(home, ".agents/sol.json"), JSON.stringify(value));
+  };
+  if (sol) write(sol);
+  return write;
+}
+const nine = { model: "gpt-9-sol", label: "GPT-9 Sol", effort: "high" };
+const solOptions = (effort) => [{ id: "reasoningEffort", value: effort }];
+
+test("v6 uses the configured Sol model for assess and implement and attributes the PR to it, across a retry", async (t) => {
+  const write = solHome(t, nine);
+  const fixture = repository(t, true);
+  const journal = new Map();
+  const options = { journal, version: 6, payload: { ...issue, proceed: true }, waits: [["success", "passing"]] };
+  await assert.rejects(proceed(fixture, options), lostResponse);
+  // Editing the preference mid-run changes nothing: the journaled choice is kept.
+  write({ model: "gpt-10-sol", label: "GPT-10 Sol", effort: "low" });
+  const { result, calls } = await proceed(fixture, options);
+  assert.deepEqual(journal.get("sol"), nine);
+  for (const name of ["assess", "implement"]) {
+    const call = calls.find((c) => c.name === name);
+    assert.deepEqual(call.args.model, { instanceId: "codex", model: "gpt-9-sol", options: solOptions("high") });
+  }
+  assert.equal(result.implementation.status, "checks-passing");
+  const { pulls } = fixture.published();
+  assert.equal(pulls.length, 1);
+  assert.match(pulls[0].body, /^Agent: Codex \| T3 Code \| GPT-9 Sol\nRisk: medium\n/);
+  assert.match(pulls[0].body, /reviewed this commit independently with Claude Opus 5\.5/);
+});
+
+test("v6 surfaces an unavailable Sol model as implementation-failed with the reason", async (t) => {
+  solHome(t, nine);
+  const fixture = repository(t);
+  const reason = "model gpt-9-sol not available";
+  const journal = new Map([["implement", { outcome: "failed", reason }]]);
+  const { result } = await proceed(fixture, { journal, version: 6, payload: { ...issue, proceed: true }, waits: [] });
+  assert.equal(result.implementation.status, "implementation-failed");
+  assert.deepEqual(result.implementation.unresolvedFindings, [reason]);
+});
+
+test("v6 fails with an actionable message when the Sol preference is missing or incomplete", async (t) => {
+  const write = solHome(t);
+  await assert.rejects(run({ version: 6, handle: (call) => call.effect() }), /Run install\.sh from the skills repo/);
+  write({ model: "gpt-9-sol", label: "GPT-9 Sol" });
+  await assert.rejects(run({ version: 6, handle: (call) => call.effect() }), /has no "effort"/);
+});
+
+test("v5 keeps GPT-6.1 Sol whatever the preference says and never reads it", async (t) => {
+  solHome(t, nine);
+  const fixture = repository(t);
+  const effects = [];
+  const { calls } = await proceed(fixture, { version: 5, payload: { ...issue, proceed: true }, waits: [["success", "passing"]], effects });
+  assert.ok(!effects.includes("sol") && !calls.some((c) => c.name === "sol"));
+  for (const name of ["assess", "implement"]) {
+    assert.deepEqual(calls.find((c) => c.name === name).args.model, { instanceId: "codex", model: "gpt-6.1-sol", options: solOptions("medium") });
+  }
+  assert.match(fixture.published().pulls[0].body, /^Agent: Codex \| T3 Code \| GPT-6\.1 Sol\n/);
+});

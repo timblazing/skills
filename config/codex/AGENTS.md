@@ -5,7 +5,7 @@ Appended to `config/AGENTS.md` by `install.sh` to make `~/.codex/AGENTS.md`. Cla
 ## Model and reasoning selection
 - At the start of each task, assess the task type and identify the active model and reasoning effort from the current session context or explicit overrides. Do not assume the configured default is the active setting. If either cannot be determined, say so only when it affects the recommendation.
 - Keep routine coding, repository exploration, tests, boilerplate, and straightforward fixes on GPT-6 Luna Medium. For harder work where conserving flagship usage matters, recommend GPT-6 Luna High or XHigh when the active client supports that effort.
-- Use GPT-6.1 Sol Medium for serious engineering, architecture, debugging, refactors, research synthesis, and orchestration. Recommend Sol High for genuinely difficult work that needs deeper reasoning.
+- Use {{SOL_LABEL}} Medium for serious engineering, architecture, debugging, refactors, research synthesis, and orchestration. Recommend Sol High for genuinely difficult work that needs deeper reasoning.
 - Treat GPT-6 Astra as a last resort. Ask the user before escalating to it; never switch to Astra on your own.
 - Use Standard processing (`service_tier = "default"`) unless the user requests a different tier or a task has a specific reason to change it.
 - Avoid GPT-5.6 Terra and GPT-5.5 unless a specific task has a clear reason to use one.

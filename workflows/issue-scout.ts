@@ -5,6 +5,7 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, realpathSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { isAbsolute, join } from "node:path";
 import { promisify } from "node:util";
@@ -46,11 +47,35 @@ const READ_ONLY = [
 ].join(" ");
 
 const opus = { instanceId: "claudeAgent", model: "claude-opus-5-5" };
-const sol = {
+const OPUS_LABEL = "Claude Opus 5.5";
+
+// The Sol model for the assess and implement agents and the PR attribution.
+// v2-v5 keep the model they shipped with, so replays of started runs do not change.
+const LEGACY_SOL = { model: "gpt-6.1-sol", label: "GPT-6.1 Sol", effort: "medium" };
+const SolChoice = Schema.Struct({ model: Schema.String, label: Schema.String, effort: Schema.String });
+const solAgent = (choice) => ({
   instanceId: "codex",
-  model: "gpt-6.1-sol",
-  options: [{ id: "reasoningEffort", value: "medium" }],
-};
+  model: choice.model,
+  options: [{ id: "reasoningEffort", value: choice.effort }],
+});
+
+// v6: the owner's preference from config/sol.json, linked to ~/.agents/sol.json by install.sh. Read once per run in a
+// journaled step, so retries and replays keep the model the run started with; a later edit only affects new runs.
+async function readSolChoice() {
+  const path = join(homedir(), ".agents", "sol.json");
+  let data;
+  try {
+    data = JSON.parse(await readFile(path, "utf8"));
+  } catch (error) {
+    throw new Error(`Cannot read the Sol preference at ${path} (${error.code ?? error.message}). Run install.sh from the skills repo.`);
+  }
+  for (const key of ["model", "label", "effort"]) {
+    if (typeof data?.[key] !== "string" || !data[key].trim()) {
+      throw new Error(`${path} has no "${key}". Fix config/sol.json in the skills repo and run install.sh.`);
+    }
+  }
+  return { model: data.model, label: data.label, effort: data.effort };
+}
 
 const ISSUE_URL = /^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)\/issues\/(\d+)$/;
 
@@ -81,6 +106,10 @@ const scout = (version) => workflow(
         return found;
       }));
 
+    const sol = version >= 6
+      ? yield* step("sol", { returns: SolChoice }, commandEffect(readSolChoice))
+      : LEGACY_SOL;
+
     const ref = `${target.owner}/${target.repo}#${target.number}`;
     if (version >= 3) payload = { url: `https://github.com/${target.owner}/${target.repo}/issues/${target.number}` };
     yield* title(`Scout ${ref}`);
@@ -107,7 +136,7 @@ const scout = (version) => workflow(
 
     const assess = yield* agent.try("assess", {
       project: target.project,
-      model: sol,
+      model: solAgent(sol),
       title: `Scout ${ref}: assess`,
       timeout: "30 minutes",
       brief: [
@@ -171,7 +200,7 @@ const scout = (version) => workflow(
         : commandEffect(() => postClarification(target, run.id, comment)));
     }
     const implementation = version >= 3 && decision.choice === "Proceed"
-      ? yield* implement({ version, target, url: payload.url, report, risk: f.risk, runId: run.id, reason: decision.reason })
+      ? yield* implement({ version, sol, target, url: payload.url, report, risk: f.risk, runId: run.id, reason: decision.reason })
       : undefined;
     return {
       decision: decision.choice,
@@ -288,7 +317,7 @@ async function verifyOrigin(target) {
 
 }
 
-async function publish(target, runId, url, build, candidate, risk, previous) {
+async function publish(target, runId, url, build, candidate, risk, previous, solLabel) {
   const branch = `issue-scout/${runKey(runId)}`;
   const ref = `refs/heads/${branch}`;
   const marker = `<!-- issue-scout-run: ${runKey(runId)} -->`;
@@ -316,7 +345,7 @@ async function publish(target, runId, url, build, candidate, risk, previous) {
 
   const safeText = (text) => text.replaceAll("@", "＠").trim();
   const body = [
-    "Agent: Codex | T3 Code | GPT-6.1 Sol",
+    `Agent: Codex | T3 Code | ${solLabel}`,
     `Risk: ${risk}`,
     "",
     `**Intent:** ${safeText(build.summary).slice(0, 2000)}`,
@@ -328,7 +357,7 @@ async function publish(target, runId, url, build, candidate, risk, previous) {
     "",
     ...build.verification.map((line) => `- ${safeText(line).slice(0, 1000)}`),
     "",
-    "The workflow reviewed this commit independently with Claude Opus 5.5 before publishing.",
+    `The workflow reviewed this commit independently with ${OPUS_LABEL} before publishing.`,
     "",
     marker,
   ].join("\n");
@@ -364,11 +393,11 @@ const waitForChecks = Effect.fn(function* (round, address, head) {
   }
 });
 
-const implement = Effect.fn(function* ({ version, target, url, report, risk, runId, reason }) {
+const implement = Effect.fn(function* ({ version, sol, target, url, report, risk, runId, reason }) {
   let author = yield* agent.try("implement", {
     project: target.project,
     issue: { project: target.project, url },
-    model: sol,
+    model: solAgent(sol),
     workspace: { type: "worktree", baseRef: "origin/main", startFromOrigin: true },
     timeout: "2 hours",
     brief: `Implement ${url}. The owner approved this plan.\n${reason ?? ""}\n${report}\n\n${LOCAL_ONLY}`,
@@ -425,7 +454,7 @@ const implement = Effect.fn(function* ({ version, target, url, report, risk, run
       }
       const prior = published;
       const publication = yield* step(`publish/${round}`, { returns: Publication },
-        commandEffect(() => publish(target, runId, url, build, candidate, nextRisk, prior)));
+        commandEffect(() => publish(target, runId, url, build, candidate, nextRisk, prior, sol.label)));
       published = { ...publication, risk: nextRisk };
       const address = { project: target.project, url: publication.url };
       const { current, timedOut, changed } = yield* waitForChecks(round, address, candidate.head);
@@ -457,7 +486,8 @@ const implement = Effect.fn(function* ({ version, target, url, report, risk, run
 scout(2);
 scout(3);
 scout(4);
-const scoutV5 = scout(5);
+scout(5);
+const scoutV6 = scout(6);
 
 /* ------------------------------ nightly pilot -------------------------------- */
 // timblazing/proj#428. Same selection as proj's lib/nightly-picker.ts (tests/issue-scout-nightly.test.mjs ports its
@@ -549,7 +579,7 @@ const pickTonight = (day) => Effect.gen(function* () {
     if (!pick) return { started: null, reason: "no eligible agent-ready issue" };
     chosen = Option.getOrElse(yield* tonight.update((current) => Option.isSome(current) ? current.value : pick), () => pick);
   }
-  yield* start(scoutV5, { url: chosen.url, proceed: true }, { key: chosen.key, subject: chosen.url });
+  yield* start(scoutV6, { url: chosen.url, proceed: true }, { key: chosen.key, subject: chosen.url });
   return { started: chosen, reason: Option.isSome(prior) ? "already started today" : "started" };
 });
 
