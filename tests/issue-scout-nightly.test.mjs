@@ -83,8 +83,10 @@ Object.assign(globalThis, {
 });
 const { pickNightlyIssue, chooseNightly, takenIssues } = await import("../workflows/issue-scout.ts");
 
-const nightly = definitions.get("issue-scout-nightly@1");
+const nightly = definitions.get("issue-scout-nightly@2");
+const nightlyV1 = definitions.get("issue-scout-nightly@1");
 const scoutV5 = definitions.get("issue-scout@5").handle;
+const scoutV6 = definitions.get("issue-scout@6").handle;
 
 /* ------------------------- picker (ported from proj) ------------------------- */
 
@@ -184,8 +186,8 @@ else process.exit(1);
   t.after(() => { process.env.PATH = previous; rmSync(dir, { recursive: true, force: true }); });
 }
 
-async function trigger(scheduledAt) {
-  const it = nightly.body({ scheduledAt }, { id: `tick-${scheduledAt}` });
+async function trigger(scheduledAt, definition = nightly) {
+  const it = definition.body({ scheduledAt }, { id: `tick-${scheduledAt}` });
   let next = it.next();
   while (!next.done) {
     const call = next.value;
@@ -227,7 +229,7 @@ test("a forced trigger picks the right issue, and a second trigger the same day 
   assert.equal(first.reason, "started");
   assert.deepEqual(first.started, { repo: proj, number: 5, url: "https://github.com/timblazing/proj/issues/5", key: "nightly:timblazing/proj#5" });
   assert.deepEqual(starts[0], {
-    workflow: scoutV5,
+    workflow: scoutV6,
     payload: { url: "https://github.com/timblazing/proj/issues/5", proceed: true },
     options: { key: "nightly:timblazing/proj#5", subject: "https://github.com/timblazing/proj/issues/5" },
   });
@@ -251,4 +253,13 @@ test("a pick stored before a rollback does not start once the list is emptied", 
   storeData.set("issue-scout-nightly/repos", []);
   assert.deepEqual(await trigger("2026-12-04T08:00:00.000Z"), { skipped: "timblazing/proj is no longer opted in" });
   assert.equal(starts.length, 0);
+});
+
+test("nightly v1 keeps starting scout v5, so a resumed v1 run does not switch its child to v6", async (t) => {
+  simulatedGitHub(t, { issues: [issue(9, "2026-01-09T00:00:00Z")], prs: [] });
+  reset([proj]);
+  storeData.set("issue-scout-nightly/day/2026-12-03", { repo: proj, number: 9, url: "https://github.com/timblazing/proj/issues/9", key: "nightly:timblazing/proj#9" });
+  const resumed = await trigger("2026-12-03T08:00:00.000Z", nightlyV1);
+  assert.equal(resumed.started.key, "nightly:timblazing/proj#9");
+  assert.equal(starts[0].workflow, scoutV5);
 });

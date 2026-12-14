@@ -16,16 +16,16 @@ push back with evidence.
 
 | You are running | Reviewer |
 |---|---|
-| Claude (Opus/Sonnet) | Latest GPT Sol |
+| Claude (Opus/Sonnet) | The Sol model in `~/.agents/sol.json` (`config/sol.json`) |
 | Codex (Sol/Luna) | Latest Claude Opus |
 
-Effort: **medium**, always. Use high only if the user asks for it.
+Effort: **medium**, always (`config/sol.json` ships medium; Opus reviewers use medium too). Use high only if the user asks for it.
 
 Routes, in order:
 
 1. **T3 Code:** `orchestrator_capabilities` once, then `delegate_task`
-   (`role: "review"`, `mode: "async"`) with the other provider's flagship and
-   medium effort in `target.options`. New `clientRequestId` per round. Save
+   (`role: "review"`, `mode: "async"`) with the other provider's flagship (for Sol, the
+   model in `~/.agents/sol.json`) and medium effort in `target.options`. New `clientRequestId` per round. Save
    `taskId`. Never use `t3_thread_send`, `create_threads`, or
    `t3_thread_launch` for review.
    If the reviewer fails on a rate or usage limit (HTTP 429, "usage limit"),

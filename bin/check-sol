@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""Read-only check of the Sol model preference (config/sol.json) against what a host offers.
+
+  bin/check-sol --codex [PATH]        Codex CLI cache (default ~/.codex/models_cache.json)
+  bin/check-sol --t3 FILE|-           an orchestrator_capabilities JSON dump from a T3 host
+  options: --config PATH  --provider ID (default codex)  --host NAME (label only)
+
+Exit 0 when every check passes, 1 on any problem. Nothing is written.
+"""
+import argparse
+import json
+import os
+import sys
+
+here = os.path.dirname(os.path.realpath(__file__))
+problems = 0
+host = ""
+
+
+def out(status, msg):
+    global problems
+    if status != "ok" and status != "info":
+        problems += 1
+    print(f"{status.upper():5} {host}{msg}")
+
+
+def load_json(text, what):
+    text = text.strip()
+    if not text:
+        raise ValueError(f"{what} is empty")
+    return json.loads(text)
+
+
+def load_pref(path):
+    try:
+        data = load_json(open(path).read(), path)
+        for key in ("model", "effort"):
+            if not isinstance(data.get(key), str) or not data[key]:
+                raise ValueError(f'missing "{key}"')
+    except Exception as e:
+        sys.exit(f"cannot read the Sol preference {path}: {e}. Fix config/sol.json in the skills repo.")
+    return data
+
+
+def check_codex(pref, path):
+    path = os.path.expanduser(path)
+    try:
+        cache = load_json(open(path).read(), path)
+        models = {m["slug"]: m for m in (cache["models"] or []) if isinstance(m, dict) and "slug" in m}
+    except Exception as e:
+        return out("fail", f"codex: unreachable/unreadable: {path} ({e}). Run `codex` once to refresh the cache, then retry.")
+    m = models.get(pref["model"])
+    if not m:
+        return out("fail", f"codex: model {pref['model']} is not in {path}. Update the Codex CLI, or pick another model in config/sol.json.")
+    levels = [l.get("effort") for l in (m.get("supported_reasoning_levels") or []) if isinstance(l, dict) and l.get("effort")]
+    if pref["effort"] not in levels:
+        return out("fail", f"codex: {pref['model']} does not support effort {pref['effort']} (offers: {', '.join(map(str, levels)) or 'none'}). Change effort in config/sol.json.")
+    out("ok", f"codex: {pref['model']} at {pref['effort']} is available in the Codex CLI cache")
+
+
+def check_t3(pref, source, provider):
+    try:
+        text = sys.stdin.read() if source == "-" else open(source).read()
+        data = load_json(text, "input")
+        if isinstance(data, dict) and "error" in data:
+            raise ValueError(f"host returned an error: {data['error']}")
+        providers = [x for x in (data["providers"] or []) if isinstance(x, dict)]
+    except Exception as e:
+        return out("fail", f"t3: unreachable/unreadable: {e}. Check the host is up and paired, then re-run orchestrator_capabilities and save its output.")
+    p = next((x for x in providers if x.get("providerInstanceId") == provider), None)
+    if not p:
+        have = ", ".join(x.get("providerInstanceId", "?") for x in providers) or "none"
+        return out("fail", f"t3: provider instance {provider} not found (have: {have}). Add or enable it in T3 settings, or pass --provider.")
+    if p.get("constraints"):
+        return out("fail", f"t3: provider {provider} is unavailable ({'; '.join(str(c).rstrip('.') for c in p['constraints'])}). Enable it in T3 settings.")
+    models = {m.get("id"): m for m in (p.get("models") or []) if isinstance(m, dict)}
+    m = models.get(pref["model"])
+    if not m:
+        out("fail", f"t3: {provider} does not list {pref['model']}. Wait for T3 to offer it, or pick another model in config/sol.json.")
+    else:
+        opt = next((o for o in (m.get("options") or []) if isinstance(o, dict) and o.get("id") == "reasoningEffort"), None)
+        values = (opt or {}).get("values") or []
+        if pref["effort"] not in values:
+            out("fail", f"t3: {pref['model']} on {provider} does not support effort {pref['effort']} (offers: {', '.join(map(str, values)) or 'none'}). Change effort in config/sol.json.")
+        else:
+            out("ok", f"t3: {provider} offers {pref['model']} at {pref['effort']}")
+    for mid, mm in models.items():
+        if mm.get("favorite") and "sol" in str(mid).lower() and mid != pref["model"]:
+            out("info", f"candidate: {mid} (favorite) — promote by editing config/sol.json")
+
+
+def main():
+    global host
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--config", default=os.path.join(here, "..", "config", "sol.json"))
+    ap.add_argument("--codex", nargs="?", const="~/.codex/models_cache.json", metavar="PATH")
+    ap.add_argument("--t3", metavar="FILE|-")
+    ap.add_argument("--provider", default="codex")
+    ap.add_argument("--host", default="")
+    a = ap.parse_args()
+    if not a.codex and not a.t3:
+        ap.error("give --codex and/or --t3")
+    host = f"[{a.host}] " if a.host else ""
+    pref = load_pref(a.config)
+    print(f"INFO  {host}preference: {pref['model']} at {pref['effort']} ({a.config})")
+    if a.codex:
+        check_codex(pref, a.codex)
+    if a.t3:
+        check_t3(pref, a.t3, a.provider)
+    sys.exit(1 if problems else 0)
+
+
+main()

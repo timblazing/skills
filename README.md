@@ -123,7 +123,8 @@ This repo is my home repo: everything that steers an agent lives here, and every
 | `config/codex/AGENTS.md` | appended to the above to make `~/.codex/AGENTS.md` (a generated file, so re-run `install.sh` after editing) | Codex only: model routing, Sol subagents |
 | `config/claude/rules/model-routing.md` | `~/.claude/rules/` | Claude Code only: Opus plans, Sonnet and Haiku subagents do the work |
 | `config/claude/agents/*.md` | `~/.claude/agents/` | Claude Code subagents (architect, implementer, quick-worker) |
-| `config/codex/agents/*.toml` | `~/.codex/agents/` | Codex subagents (sol_engineer, sol_researcher, sol_reviewer) |
+| `config/codex/agents/*.toml` | rendered into `~/.codex/agents/` with the Sol preference (not linked) | Codex subagents (sol_engineer, sol_researcher, sol_reviewer) |
+| `config/sol.json` | `~/.agents/sol.json` | The one Sol model preference: Codex specialists, issue-scout, cross-review |
 | `config/claude/settings.json` | merged into `~/.claude/settings.json` | Claude Code: shared configuration; see settings ownership below |
 | `config/repos.md` | `~/.agents/repos.md` | Agents working across repos: where each repo is and what it is |
 | `skills/**/SKILL.md` | `~/.agents/skills/`, `~/.claude/skills/`, `~/.gemini/config/skills/` | Every agent: the descriptions decide when a skill loads |
@@ -134,6 +135,15 @@ Steering files that don't live here:
 - **Machine-local Claude settings**: `install.sh` merges only the keys in `config/claude/settings.json`. Hooks, the status line and auto mode stay in each machine's `~/.claude/settings.json`, because the tools that add them (proj's activity hook, Orca, hark) write machine-specific paths. Model, effort, theme and output style are each machine's own (see settings ownership below). Nothing is merged in CI.
 
 `retro` edits these files when a week's Factory notes show an agent was misled. Use `writing-for-agents` for any edit.
+
+### Sol model
+
+`config/sol.json` (`model`, `label`, `effort`) is the single Sol preference. `install.sh` renders it into the three `~/.codex/agents/*.toml` specialists and the Sol line of `~/.codex/AGENTS.md`. New `issue-scout` runs (v6) read `~/.agents/sol.json` once and keep that model for assess, implement, repairs and the PR's `Agent:` line. `cross-review` routes Claude's reviews to it. A specialist that hardcodes its own `model_reasoning_effort` keeps it.
+
+- **Change it:** edit `config/sol.json`, commit and push, then sync (`git pull && ./install.sh`). Runs already started keep their model; scout versions 2 to 5 keep `gpt-6.1-sol`.
+- **Verify:** `bin/check-sol --codex` checks the Codex CLI's model cache. For each T3 host, save the `orchestrator_capabilities` output (pass `environmentId` for the Mac) to a file and run `bin/check-sol --t3 FILE --host NAME`. It reports a missing or disabled provider, an unlisted model, an unsupported effort and unreadable input. Both anton and the Mac were verified on 2026-12-14.
+- **Promote a favorite:** star the model in T3's model picker, run `bin/check-sol --t3 FILE`, which lists it as `candidate`, then edit `config/sol.json`. A favorite or a newly advertised model never changes a run by itself.
+- **Roll back:** revert the commit and sync.
 
 ### Settings ownership
 
