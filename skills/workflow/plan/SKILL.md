@@ -49,7 +49,9 @@ Otherwise the plan **needs approval**.
 
 ## 4. Publish
 
-Create one issue per ticket with `gh`, blockers first, so later tickets can
+Search for existing tickets first (`gh issue list --state all --search`, and
+the parent's sub-issues), so a re-run doesn't file them twice. Create one
+issue per ticket with `gh`, blockers first, so later tickets can
 reference real numbers. Make each a sub-issue of the parent when there is one
 (`github` skill, `references/issues.md`), and add each blocker as a real
 GitHub "blocked by" link, not only a line in the body: the nightly run skips
@@ -76,18 +78,25 @@ Body:
 ```
 
 Describe behaviour, interfaces and types, not file paths or line numbers:
-the issue may wait days and the code will move.
+the issue may wait days and the code will move. Ticket bodies follow the
+agent brief rules in the `triage` skill's
+[AGENT-BRIEF.md](../triage/AGENT-BRIEF.md); the sections above add the
+parent and blockers.
 
 **Labels:**
 
 - Auto plan: every ticket gets `agent-ready`.
-- Needs approval: every ticket gets `triage`. Post one comment on the parent
-  listing the tickets (title, blockers, one line each) and the reason it
-  needs approval, ending with `<!-- proj-agent: needs-input -->`. In an
-  interactive session, show the same list in chat and ask; on a yes,
-  relabel all of them `agent-ready`, blocked ones included: the blocked-by
-  links hold them back until their blockers close, so no one relabels
-  tickets later.
+- Needs approval, interactive session: show the ticket list (title,
+  blockers, one line each) and the reason it needs approval in chat, and ask
+  before filing anything (the T3 input card or `AskUserQuestion` when
+  available). On a yes, file every ticket `agent-ready`, blocked ones
+  included: the blocked-by links hold them back until their blockers close,
+  so no one relabels tickets later. On a no, file nothing.
+- Needs approval, unattended run: file every ticket `triage` with
+  `## Open questions` asking for approval, so the nightly picker skips them.
+  Post one comment on the parent with the same list and reason, ending with
+  `<!-- proj-agent: needs-input -->`. On the owner's yes, relabel all of
+  them `agent-ready`.
 
 Add `ios` to any ticket that needs the mac.
 
@@ -95,4 +104,5 @@ Add `ios` to any ticket that needs the mac.
 
 Report the issues with links and which gate applied. When called from
 `build` with an auto plan, carry on with the first unblocked ticket in this
-session. When the plan needs approval, stop.
+session; after an interactive yes, do the same. When the plan is still
+waiting on approval, stop.

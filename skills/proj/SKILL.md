@@ -34,6 +34,7 @@ Anywhere a tool takes a project, the repo name works too.
 This skill is the entry point for backlog work; call the children yourself:
 
 - An issue labelled `triage` (or unlabelled), or "what needs attention": `triage`.
+- "Work on #N": an `agent-ready` issue goes straight to `build`. A `triage` one goes through `triage` first in the same thread, then on to `build` once its brief is ready.
 - An idea too big for one PR: `plan`. It files sub-issues and decides whether they need my approval.
 - "Work issue #N" or any code change: `build`.
 
@@ -42,13 +43,15 @@ This skill is the entry point for backlog work; call the children yourself:
 Anything you'd write as a `TODO`/`FIXME` comment, or a "worth doing later" note in the reply, becomes a GitHub issue on the repo you're working in:
 
 ```bash
-gh issue create --title "<short imperative title>" --body-file <file> [--label triage]
+gh issue create --title "<short imperative title>" --body-file <brief.md> --label agent-ready
 ```
 
-- Body: what and why, file paths and context, and a "Done when" line.
-- Half-formed ideas get the `triage` label (create it once with `gh label create triage` if the repo lacks it).
-- "Note this for project X" or "save this as an idea" → an issue on X's repo, `triage` label.
-- Check for duplicates first (`gh issue list --search "<words>"`).
+- **Default to `agent-ready`.** The body is an agent brief from the `triage` skill's [AGENT-BRIEF.md](../workflow/triage/AGENT-BRIEF.md) template, with at least one acceptance criterion a test or `verify` can prove. Read the code and the backlog first, so the brief says what is there now.
+- **Settle open decisions before filing.** In an interactive session, ask the owner now (the T3 input card or `AskUserQuestion` when available), then file `agent-ready` with the answers in the brief. Facts are yours to look up; ask only for decisions. If the owner doesn't answer, file `triage` as below.
+- **`triage` only when a decision stays open**: the owner asked to park it ("save this as an idea", "note this for later"), or an unattended run can't ask. The body then ends with `## Open questions`, each with your recommended answer. Create the label once with `gh label create triage` if the repo lacks it.
+- "Note this for project X" → an issue on X's repo, with the same rules.
+- Check for duplicates first (`gh issue list --state all --search "<words>"`); update or comment on a match instead of filing another.
+- Filing is the whole job: a create-only request starts no implementation.
 - Mention in one line which issues you opened.
 - Never put a bot @-mention (`@claude`, `@codex`, `@greptileai`) in an issue. Bots react even inside backticks; describe them without the @.
 

@@ -16,10 +16,10 @@ Search for duplicates (open and closed) before creating one.
 
 ## Create
 
-Write for someone with no context: what is wrong or wanted, how to see it, what done looks like. Short and plain.
+In a proj repo, the `proj` skill's "Follow-ups become issues" rules decide the label: `agent-ready` by default, with an agent brief from the `triage` skill's [AGENT-BRIEF.md](../../triage/AGENT-BRIEF.md) as the body; `triage` only with an `## Open questions` section. Elsewhere, write for someone with no context: what is wrong or wanted, how to see it, what done looks like. Short and plain.
 
 ```bash
-gh issue create --title "Login ignores ?next=" --body-file /tmp/issue.md --label bug
+gh issue create --title "Login ignores ?next=" --body-file /tmp/brief.md --label agent-ready --label bug
 ```
 
 Use `--body-file` for anything multi-line. Bug body: what happens, steps to reproduce, expected, actual, environment or error output. Feature body: the problem it solves, the proposed behaviour, alternatives if any. Skip sections with nothing to say.
@@ -67,9 +67,7 @@ gh api graphql -f query='mutation($i:ID!,$b:ID!){addBlockedBy(input:{issueId:$i,
 
 ## Triage
 
-1. `gh issue list --label needs-triage` (or the repo's equivalent).
-2. Read each one with comments; check it still reproduces on the default branch.
-3. Propose labels, duplicates and priority to the user. Apply labels the user asked for. Closing, relabelling in bulk, or closing issues you didn't open needs confirmation.
+Moving an issue from `triage` to `agent-ready` is the `triage` skill's job. For the mechanics: `gh issue list --label triage`, read each one with comments, and check it still reproduces on the default branch. Closing, relabelling in bulk, or closing issues you didn't open needs confirmation.
 
 ## Bulk
 
