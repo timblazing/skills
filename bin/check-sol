@@ -46,15 +46,15 @@ def check_codex(pref, path):
     path = os.path.expanduser(path)
     try:
         cache = load_json(open(path).read(), path)
-        models = {m["slug"]: m for m in cache["models"]}
+        models = {m["slug"]: m for m in (cache["models"] or []) if isinstance(m, dict) and "slug" in m}
     except Exception as e:
         return out("fail", f"codex: unreachable/unreadable: {path} ({e}). Run `codex` once to refresh the cache, then retry.")
     m = models.get(pref["model"])
     if not m:
         return out("fail", f"codex: model {pref['model']} is not in {path}. Update the Codex CLI, or pick another model in config/sol.json.")
-    levels = [l.get("effort") for l in m.get("supported_reasoning_levels", [])]
+    levels = [l.get("effort") for l in (m.get("supported_reasoning_levels") or []) if isinstance(l, dict) and l.get("effort")]
     if pref["effort"] not in levels:
-        return out("fail", f"codex: {pref['model']} does not support effort {pref['effort']} (offers: {', '.join(levels) or 'none'}). Change effort in config/sol.json.")
+        return out("fail", f"codex: {pref['model']} does not support effort {pref['effort']} (offers: {', '.join(map(str, levels)) or 'none'}). Change effort in config/sol.json.")
     out("ok", f"codex: {pref['model']} at {pref['effort']} is available in the Codex CLI cache")
 
 

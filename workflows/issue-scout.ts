@@ -59,7 +59,7 @@ const solAgent = (choice) => ({
   options: [{ id: "reasoningEffort", value: choice.effort }],
 });
 
-// v6: the owner's preference from config/sol.json, linked to ~/.agents/sol.json by install.sh. Read once per run in a
+// v6: the owner's preference from config/sol.json, written to ~/.agents/sol.json by install.sh. Read once per run in a
 // journaled step, so retries and replays keep the model the run started with; a later edit only affects new runs.
 async function readSolChoice() {
   const path = join(homedir(), ".agents", "sol.json");
@@ -74,7 +74,7 @@ async function readSolChoice() {
       throw new Error(`${path} has no "${key}". Fix config/sol.json in the skills repo and run install.sh.`);
     }
   }
-  return { model: data.model, label: data.label, effort: data.effort };
+  return { model: data.model.trim(), label: data.label.trim(), effort: data.effort.trim() };
 }
 
 const ISSUE_URL = /^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)\/issues\/(\d+)$/;

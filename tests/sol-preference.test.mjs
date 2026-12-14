@@ -74,6 +74,8 @@ test("a preference without a key fails the install loudly and publishes nothing"
   const result = run();
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /"effort" must be a plain string/);
+  setSol({ model: "   ", label: "GPT-7 Sol", effort: "medium" });
+  assert.notEqual(run().status, 0);
   assert.equal(JSON.parse(readFileSync(join(home, ".agents/sol.json"), "utf8")).model, "gpt-6.2-sol");
   assert.match(readFileSync(join(home, ".codex/agents/sol_engineer.toml"), "utf8"), /^model = "gpt-6\.2-sol"$/m);
 });
@@ -161,6 +163,8 @@ test("check-sol --codex reads the Codex model cache", (t) => {
   const missing = check(t, ["--codex", join(dir, "nope.json")]);
   assert.equal(missing.status, 1);
   assert.match(missing.out, /unreachable\/unreadable/);
+  writeFileSync(cache, JSON.stringify({ models: [{ slug: "gpt-6.2-sol", supported_reasoning_levels: null }] }));
+  assert.match(check(t, ["--codex", cache]).out, /does not support effort medium \(offers: none\)/);
 });
 
 test("check-sol --t3 treats null options as no supported effort", (t) => {
