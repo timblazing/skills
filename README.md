@@ -140,9 +140,9 @@ Steering files that don't live here:
 
 | Owner | Keys | On sync |
 | --- | --- | --- |
-| Shared (this repo) | `env`, `permissions`, `enabledPlugins`, `extraKnownMarketplaces`, `spinnerTipsEnabled`, `alwaysThinkingEnabled`, `autoCompactEnabled` | Replaced with the shared value. `permissions` is replaced whole, so the shared allow and deny lists win; a rule added to `permissions` in `~/.claude/settings.json` is dropped on the next sync, so put machine-only rules in a project's `.claude/settings.local.json`. |
+| Shared (this repo) | `env`, `permissions`, `enabledPlugins`, `extraKnownMarketplaces`, `spinnerTipsEnabled`, `alwaysThinkingEnabled`, `autoCompactEnabled`, `sandbox`, `autoMode` | Replaced with the shared value. `permissions` is replaced whole, so the shared allow and deny lists win; a rule added to `permissions` in `~/.claude/settings.json` is dropped on the next sync, so put machine-only rules in a project's `.claude/settings.local.json`. |
 | Each machine | `model`, `effortLevel`, `theme`, `outputStyle` | Never written. Set them on each machine with `/model` and `/config`, or by editing `~/.claude/settings.json`. The installer skips them even if they are added to the shared file. |
-| Each machine | Anything else: `hooks`, `statusLine`, `autoMode`, keys a tool installed | Left alone. |
+| Each machine | Anything else: `hooks`, `statusLine`, keys a tool installed | Left alone. |
 
 A fresh machine gets Claude Code's defaults for the four preferences until you set them. Moving a key between owners is a decision: update the shared file, the `LOCAL_ONLY` list in `install.sh` and this table together. There is no deep merge of nested keys or permission lists.
 

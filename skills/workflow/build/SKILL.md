@@ -69,14 +69,20 @@ merges:
 Full-stop/full-send also call `cross-review` on a low-risk PR (it skips
 trivial ones). Hand `cross-review` the issue so it can check the diff against
 what was asked.
+proj merges a `Risk: low` PR as soon as CI is green, so a PR that is open
+while any review is still to run or its fixes are still to push gets the
+`no-automerge` label first (`gh pr edit N --add-label no-automerge`; `gh label
+create no-automerge` first if the repo lacks it). Remove it once the review's
+findings are fixed. PRs have merged mid-review and needed a second PR for the
+fixes.
 If your brief forbids subagents, you can't run `cross-review`: write
 "Cross-review: not run (brief forbade subagents)" in the PR and in your
-hand-back, and the parent that delegated to you runs it before the PR merges.
-Until it has run, keep the PR off the merge path: add the `no-automerge`
-label (`gh pr edit N --add-label no-automerge`; `gh label create
-no-automerge` first if the repo lacks it), and the parent removes it once
-cross-review's findings are fixed. PRs have merged mid-review and
-needed a second PR for the fixes.
+hand-back, add the label, and the parent that delegated to you runs it and
+removes the label.
+
+After a behavior change, grep `docs/`, the README and AGENTS.md for the old
+name, limit or route and fix every hit in the same PR. Review bots caught
+docs still describing the old behavior.
 
 When you delegate parallel work that adds ADRs or migrations, give each
 brief its numbers up front (next free on main, then +1, +2). Parallel
@@ -86,7 +92,9 @@ see a sibling that merges later.
 **5. Ship.** Before every push, `git fetch origin` and rebase on the default
 branch: main moves under parallel agents. Then re-check the numbers of any
 ADRs you added against `docs/decisions/` on main (parallel branches take the
-same next number). Then read the branch name with `git branch --show-current`
+same next number). To renumber, `git mv` the file and replace only links to
+its old path (`0098-my-slug`): a bare `ADR 0098` also matches main's record
+with that number. Then read the branch name with `git branch --show-current`
 and push with `git push -u origin HEAD:<that name>`, because T3 can rename the
 worktree's branch mid-task and the branch may be checked out in another
 worktree. Run git as one plain command per shell call: worktree-isolated
