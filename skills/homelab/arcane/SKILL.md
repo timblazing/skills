@@ -1,6 +1,6 @@
 ---
 name: arcane
-description: "Inspect Clay's Arcane Docker manager (every homelab server and VPS is an Arcane environment). Use for container/port inventory, image updates, events, jobs, and keeping the homelab docs in proj (docs/reference/homelab/) current."
+description: "Inspect Clay's Arcane Docker manager (every homelab server is an Arcane environment). Use for container/port inventory, image updates, events, jobs, and keeping timblazing/homelab docs current."
 ---
 
 # Arcane Docker Management
@@ -11,13 +11,13 @@ Prefer `scripts/arcane.py` for read-only checks. It handles auth, environment-na
 
 ## Configuration
 
-- Reads `ARCANE_URL` and `ARCANE_API_KEY` from the process env only. They live in Infisical with proj's other credentials (proj, prod), so run the helper under `infisical run` from a proj checkout: `cd ~/DEV/github/proj && infisical run --env=prod -- python3 ~/.agents/skills/arcane/scripts/arcane.py health`. There is no `.env` file.
+- Reads `ARCANE_URL` and `ARCANE_API_KEY` from the process env only. They live in Infisical (`prod`), so run the helper under `infisical run` from the homelab checkout: `cd ~/DEV/github/homelab && infisical run --env=prod -- python3 ~/.agents/skills/arcane/scripts/arcane.py health`. There is no `.env` file.
 - The key is sent as `X-API-Key`. Never print, log, or embed the key in commands or files.
 - OpenAPI: `$ARCANE_URL/api/openapi.json`; interactive docs: `$ARCANE_URL/api/docs`.
 
 ## Read-only helper
 
-Run from a proj checkout (for Infisical), prefixing each command with `infisical run --env=prod --`:
+Run from `~/DEV/github/homelab` (for Infisical), prefixing each command with `infisical run --env=prod --`:
 
 ```bash
 S=~/.agents/skills/arcane/scripts/arcane.py
@@ -39,7 +39,7 @@ Environment arguments accept an exact ID, exact name, or an unambiguous name sub
 
 ## Keeping the homelab docs current
 
-The homelab's reference is proj's [docs/reference/homelab/](https://github.com/timblazing/proj/tree/main/docs/reference/homelab) (the `timblazing/homelab` repo is retired). Its YAML frontmatter is the data behind proj's Homelab page, so update it in a proj PR and run `pnpm homelab:docs` there.
+The homelab's reference is [timblazing/homelab](https://github.com/timblazing/homelab) (`~/DEV/github/homelab`). Update it when host containers or schedules change:
 
 | Doc | Command |
 |---|---|

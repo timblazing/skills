@@ -5,7 +5,7 @@ description: Build or test UI SDK components in projects already using @ui-sdk p
 
 # Build with ui-sdk
 
-Local adaptation of vercel-labs/ui; see [provenance](PROVENANCE.md) and [Apache-2.0 license](LICENSE). Shared activation, component selection and proof permissions live in [frontend routing](../workflow/build/references/frontend.md). Apply them before the upstream technical guidance below. Agent bridges are optional scope, not a completion requirement.
+Local adaptation of vercel-labs/ui; see [provenance](PROVENANCE.md) and [Apache-2.0 license](LICENSE). Agent bridges are optional scope, not a completion requirement.
 
 ui-sdk is a library of UI behaviors: keyboard navigation, focus, selection, dismissal, popups, drag and drop and the ARIA they need. Its components are built from those behaviors and render no styles of their own, in React, Vue, Svelte, Solid and web components. `@ui-sdk/core/web.css` gives them an optional default look. When a component is missing, you build it from the same behaviors in `@ui-sdk/core`, and it gets the same keyboard, focus, server rendering and right to left support.
 

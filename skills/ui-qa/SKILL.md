@@ -1,13 +1,11 @@
 ---
 name: ui-qa
-description: Functionally test a web app in a browser — click through flows, fill forms, check console/network errors, reproduce bugs, exploratory QA, or test something that needs the user's real logged-in browser (Helium). Use for "test this flow", "does the form work", "QA this", "reproduce this bug", "dogfood", "check for console errors", "use my browser/logged-in session". For pure visual checks use ui-check; for PR images use ui-evidence.
+description: Functionally test a web app in a browser — click through flows, fill forms, check console/network errors, reproduce bugs, exploratory QA, or test something that needs the user's real logged-in browser (Helium). Use for "test this flow", "does the form work", "QA this", "reproduce this bug", "dogfood", "check for console errors", "use my browser/logged-in session". For pure visual checks use ui-check.
 ---
 
 # UI QA (functional browser testing)
 
 All browser work goes through `agent-browser`. Never use computer-use, Claude in Chrome, Chrome DevTools MCP, Playwright, or an in-app browser. Load the version-matched guide once per task if you need command details: `agent-browser skills get core`.
-
-Before opening a browser, apply the [frontend proof and authorization guidance](../workflow/build/references/frontend.md#proof).
 
 ## Mode 1 — headless (default)
 

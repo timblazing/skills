@@ -1,6 +1,6 @@
 ---
 name: ui-check
-description: Visually check frontend work by taking headless screenshots of pages or elements (local dev server, preview, or prod) and looking at the images. Use after UI changes, or when asked to "check the design", "look at the page", "screenshot this", "how does it look on mobile/phone", "check dark mode", or verify layout/styling. Screenshots only — for clicking through flows, forms, or bug hunts use ui-qa; for PR before/after images use ui-evidence.
+description: Visually check frontend work by taking headless screenshots of pages or elements (local dev server, preview, or prod) and looking at the images. Use after UI changes, or when asked to "check the design", "look at the page", "screenshot this", "how does it look on mobile/phone", "check dark mode", or verify layout/styling. Screenshots only — for clicking through flows, forms, or bug hunts use ui-qa.
 ---
 
 # UI check (screenshots, not browsing)
@@ -8,8 +8,6 @@ description: Visually check frontend work by taking headless screenshots of page
 Goal: see the UI with as few browser steps as possible. Capture images, read them, fix, re-capture. Don't explore the app.
 
 Everything runs headless through `agent-browser` — no window opens, nothing steals focus. Never use computer-use, Claude in Chrome, Chrome DevTools MCP, Playwright, or an in-app browser for this.
-
-Before capture, apply the [frontend proof and authorization guidance](../workflow/build/references/frontend.md#proof).
 
 ## Standards
 
@@ -20,7 +18,7 @@ Before capture, apply the [frontend proof and authorization guidance](../workflo
 | Both | — | `--both` |
 | Dark mode | `prefers-color-scheme: dark` | `--dark` |
 
-Use 1x for checks (small images, fast to read). `--hidpi` (2x desktop / 3x phone) is only for images humans will see — see ui-evidence.
+Use 1x for checks (small images, fast to read). `--hidpi` (2x desktop / 3x phone) is only for images humans will see.
 
 **Render where the owner looks.** Off macOS (anton, cloud boxes), `shot.sh` runs on the owner's Mac over SSH (`UI_SHOT_MAC`, default `clayblasingame@mac` on the tailnet) and copies the PNGs back, so pages render in Apple's system font (SF Pro) like the owner's Mac and iPhone. On Linux, `-apple-system` falls back to another font and text wraps differently. `--local` forces this machine. If the Mac doesn't answer, the script shoots locally and prints a note; say in your report that fonts may differ. `--keep-open` (multi-step states below) always runs locally. It's still Chrome, not Safari: safe-area insets and Safari-only quirks need the owner's phone.
 
