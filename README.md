@@ -20,3 +20,8 @@ To opt out of specific skills on a machine, list their names (one per line) in `
 - **Browser & UI:** `agent-browser`, `ui-check`, `ui-qa`, `frontend-design`, `design-taste-frontend`, `vercel-react-best-practices`, `ui-sdk`
 - **Cloudflare:** `skills/cloudflare/*`
 - **Homelab:** `arcane`, `beszel`, `tailscale`
+- **Workflow** (from [tstack](https://github.com/t3dotgg/tstack), adapted for Claude + Gemini): `full-send`, `full-stop`, `file-pr`, `babysit-pr`, `leaving-pr-comments`, `catch-up`, `cross-review`
+- **Quality:** `deslop`, `thermo-nuclear-code-quality-review`, `create-verification-skill`, `maintain-verification-skill` ([cursor/plugins](https://github.com/cursor/plugins)); `grill-me`, `grilling`, `improve-codebase-architecture`, `codebase-design`, `domain-modeling` ([mattpocock/skills](https://github.com/mattpocock/skills))
+- **Design review:** `interface-review`, `better-interface` and its `better-*` domain skills ([jakubkrehel/skills](https://github.com/jakubkrehel/skills)); `pick-ui-library`, `fix-layout-shift`, `review-animations` ([emilkowalski/skills](https://github.com/emilkowalski/skills))
+
+Vendored skills keep their upstream text; local changes sit in a "Clay's setup" section at the end, or are noted in the commit. Upstream licenses are in each group folder.
