@@ -12,6 +12,10 @@
 - Prefer `agent-browser` (headless by default): `ui-check` for screenshots, `ui-qa` for functional testing and flows.
 - Never use computer-use, Claude in Chrome, Playwright, or Chrome DevTools MCP for web pages.
 
+## Frontend & design
+- Before any UI, front-end or visual design work, load the `design-workflow` skill, and follow the project's `DESIGN.md` when it has one.
+- Design systems and page designs live on Doop canvases. UI references come from the Screenrove MCP and Doop `search_inspiration`, never Mobbin.
+
 ## External services & homelab
 - Confirm before any write to an external service (sending, posting, deleting, inviting, DNS, or Tailscale changes).
 - Homelab docs, runbooks, and Tailscale policy live in `timblazing/homelab` (`~/DEV/github/homelab`).

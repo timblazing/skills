@@ -17,11 +17,20 @@ To opt out of specific skills on a machine, list their names (one per line) in `
 
 ## Included skills
 
-- **Browser & UI:** `agent-browser`, `ui-check`, `ui-qa`, `frontend-design`, `design-taste-frontend`, `vercel-react-best-practices`, `ui-sdk`
+- **Design** (`skills/design`): `design-workflow` is the entry point for all UI work and picks the rest. `extract-taste`, `create-design-md`, `find-references` ([ibelick/skills](https://github.com/ibelick/skills)); `design-taste-frontend` ([tasteskill](https://github.com/leonxlnx/taste-skill)); `interface-review`, `better-interface` and its `better-*` domain skills ([jakubkrehel/skills](https://github.com/jakubkrehel/skills)); `pick-ui-library`, `fix-layout-shift`, `review-animations` ([emilkowalski/skills](https://github.com/emilkowalski/skills))
+- **Frontend** (`skills/frontend`): `agent-browser`, `ui-check` (screenshots), `ui-qa` (flows), `ui-sdk`, `vercel-react-best-practices`
 - **Cloudflare:** `skills/cloudflare/*`
 - **Homelab:** `arcane`, `beszel`, `tailscale`
 - **Workflow** (from [tstack](https://github.com/t3dotgg/tstack), adapted for Claude + Gemini): `full-send`, `full-stop`, `file-pr`, `babysit-pr`, `leaving-pr-comments`, `catch-up`, `cross-review`
 - **Quality:** `deslop`, `thermo-nuclear-code-quality-review`, `create-verification-skill`, `maintain-verification-skill` ([cursor/plugins](https://github.com/cursor/plugins)); `grill-me`, `grilling`, `improve-codebase-architecture`, `codebase-design`, `domain-modeling` ([mattpocock/skills](https://github.com/mattpocock/skills))
-- **Design review:** `interface-review`, `better-interface` and its `better-*` domain skills ([jakubkrehel/skills](https://github.com/jakubkrehel/skills)); `pick-ui-library`, `fix-layout-shift`, `review-animations` ([emilkowalski/skills](https://github.com/emilkowalski/skills))
 
 Vendored skills keep their upstream text; local changes sit in a "Clay's setup" section at the end, or are noted in the commit. Upstream licenses are in each group folder.
+
+## Design workflow
+
+New product: inspiration (Screenrove MCP, Doop `search_inspiration`, `find-references`) → `extract-taste` → design system v1 on a Doop canvas → landing page → iterate on the canvas, folding every accepted change back into the system → lock into the repo (`DESIGN.md`, tokens) → remaining pages. Details in `skills/design/design-workflow/SKILL.md`.
+
+MCP servers the workflow uses (added in T3 Code; add them to other clients separately):
+- Doop: `https://doop.design/mcp`
+- Screenrove: `https://screenrove.com/mcp?tools=screens` with header `X-Screenrove-Sign-In: 1` (free; sign in once for `get_design`)
+- UI Skills: `https://www.ui-skills.com/mcp`, a fallback for a need no installed skill covers
