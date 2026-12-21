@@ -30,7 +30,7 @@ Vendored skills keep their upstream text; local changes sit in a "Clay's setup" 
 
 New product: inspiration (Screenrove MCP, Doop `search_inspiration`, `find-references`) → `extract-taste` → design system v1 on a Doop canvas → landing page → iterate on the canvas, folding every accepted change back into the system → lock into the repo (`DESIGN.md`, tokens) → remaining pages. Details in `skills/design/design-workflow/SKILL.md`.
 
-MCP servers the workflow uses (added in T3 Code; add them to other clients separately):
+MCP servers the workflow uses (configured in T3 Code, the only client in use):
 - Doop: `https://doop.design/mcp`
 - Screenrove: `https://screenrove.com/mcp?tools=screens` with header `X-Screenrove-Sign-In: 1` (free; sign in once for `get_design`)
 - UI Skills: `https://www.ui-skills.com/mcp`, a fallback for a need no installed skill covers
