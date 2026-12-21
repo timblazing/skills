@@ -15,9 +15,12 @@ Look, in this order: `DESIGN.md` at the repo root (or the app's root in a monore
 the project's `AGENTS.md` or `CLAUDE.md` naming a Doop canvas; a `taste/` folder.
 
 - **A system exists:** mode B.
-- **No system, and the work starts a product, a site or a new look:** mode A. Say so in one line
-  before starting, since it takes several rounds with Clay.
+- **No system, and the work starts a product, a site or a new look:** mode A. It takes several
+  rounds with Clay.
 - **No system, and the work is a small change** to an existing UI: mode C.
+
+Before any other step, say the mode and what decided it in one line, such as "Mode B: `DESIGN.md`
+and the Doop canvas in `AGENTS.md`". Every mode, every time: it shows Clay the workflow ran.
 
 ## Mode A: create the system
 
@@ -72,17 +75,31 @@ Doop is the canvas (not Paper, not Figma). Before the first Doop call, read its 
 
 ## Mode B: build with the system
 
-- Read `DESIGN.md` and the tokens in code first. When a Doop canvas is linked, read its `system`
-  style guide (`get_guidelines`) and components too. When only a `taste/` canvas exists, follow
-  extract-taste's "Building with a taste".
+**Before writing code**, read the system. Skip none of these, even for a one-line change:
+
+1. `DESIGN.md` and the tokens in code.
+2. When a Doop canvas is linked: its `system` style guide (`get_guidelines`), its components, and
+   the frames on its screens page (`get_canvas`), noting any frame that shows a page you will change.
+3. When only a `taste/` canvas exists: extract-taste's "Building with a taste".
+
+**While building:**
+
 - Use tokens only. A value the system lacks (a new colour, size or radius) is added to the system
   (tokens in code, `DESIGN.md`, Doop `create_tokens`), and the reply says so. No one-off hexes.
 - A taste change Clay asks for in code ("rounder corners", "less grey") is a system change: update
   the token and `DESIGN.md`, and the canvas when linked, not one component.
 - A page type with no precedent in the system (first pricing page, first dashboard): design it as
   a frame on the canvas, get Clay's OK, then code it. Smaller additions go straight to code.
-- Check the result: `ui-check` screenshots at desktop and phone widths (and dark mode if the system
-  has it); `ui-qa` for flows and forms.
+
+**After the code change**, before reporting done:
+
+1. Check the result: `ui-check` screenshots at desktop and phone widths (and dark mode if the
+   system has it); `ui-qa` for flows and forms.
+2. Bring the canvas in step with the live pages. Every frame that shows a changed page gets the
+   same change: renamed titles, removed or added sections, new copy (`edit_frame_html` for small
+   edits, `update_frame` to rename). Then `get_frame_screenshot` it.
+3. Update `DESIGN.md` when the change touched a rule it states.
+4. Say in the reply what changed in the canvas and `DESIGN.md`, or that neither needed a change.
 
 ## Mode C: small change without a system
 
