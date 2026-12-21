@@ -24,14 +24,17 @@ and the Doop canvas in `AGENTS.md`". Every mode, every time: it shows Clay the w
 
 ## Mode A: create the system
 
-Doop is the canvas (not Paper, not Figma). Before the first Doop call, read its guide:
-`get_guide({ topic: "doop-instructions" })`, and follow it throughout.
+Doop is the canvas (not Paper, not Figma). Doop, Screenrove and ui-skills are reached through Executor
+(`call`/`execute` with `tools.doop.*`, `tools.screenrove.*`, `tools["ui-skills"].*`). Before the first
+Doop call, read its guide: `tools.doop.get_guide({ topic: "doop-instructions" })`, and follow it
+throughout. Executor doesn't surface Doop's HUMAN FEEDBACK blocks on its own: check
+`tools.doop.get_comments` before each round. To see a screenshot, follow Executor's `code-mode` skill.
 
 1. **Inspiration.** Use what Clay gives (URLs, images, apps). If nothing yet, offer 3 to 6
    candidates and let Clay pick:
-   - real product screens, flows and a product's measured design guide: the Screenrove MCP
-     (`search_screens`, `get_design`, `pick_reference` when Clay is present);
-   - landing and marketing pages: Doop `search_inspiration`;
+   - real product screens, flows and a product's measured design guide: Screenrove
+     (`tools.screenrove.search_screens`, `get_design`, `pick_reference` when Clay is present);
+   - landing and marketing pages: `tools.doop.search_inspiration`;
    - a moodboard leaping across fields from one reference: `find-references`.
 
    Not Mobbin. One source per candidate system; never blend several into one.
@@ -111,9 +114,9 @@ Match what is already there; don't invent a direction. Load the one narrow skill
 
 | Need | Use |
 | --- | --- |
-| Inspiration | Screenrove MCP (screens, flows, design guides), Doop `search_inspiration` (marketing pages), `find-references` (moodboard) |
+| Inspiration | `tools.screenrove.*` (screens, flows, design guides), `tools.doop.search_inspiration` (marketing pages), `find-references` (moodboard) |
 | Capture a look from a site, image or app | `extract-taste` |
-| Design system canvas, iteration, comments, versions | Doop MCP |
+| Design system canvas, iteration, comments, versions | `tools.doop.*` via Executor |
 | Write the system into the repo | `create-design-md` |
 | A page with no system, quickly | `design-taste-frontend` |
 | Review a whole screen or flow | `better-interface` |
