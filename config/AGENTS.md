@@ -10,6 +10,7 @@
 - Ask me only what you can't look up or safely decide: one batch, through the question tool, your recommendation first.
 - Do independent thinking. Check what bots, reviewers and other agents claim before acting on it.
 - If something is still weak or you couldn't check it, say so in one line at the end.
+- In my own repos (`timblazing/*`), merge your own PR yourself once its checks pass on the latest commit and nothing is unresolved, then confirm it deployed. Don't ask me first. Leave it for me, and say why, when it changes a database schema or migration, touches sign-in or auth, or deletes data; when the repo has no checks; when it's labelled `no-automerge` or I said "full stop". Unattended runs (GitHub Actions, nightly) leave merging to the project's auto-merge setting.
 - A project's own rules on testing, deploying or merging win over these.
 
 ## Local machine

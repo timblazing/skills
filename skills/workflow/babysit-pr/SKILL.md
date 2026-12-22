@@ -45,5 +45,5 @@ when GraphQL is low.
   `DIRTY`, or if new base commits touch this PR's files.
 - If another PR makes this one obsolete, unwatch, report it, and ask before
   closing unless closure was authorized.
-- Merge only if explicitly requested; otherwise unwatch and report that the PR
-  is ready.
+- Merge if requested, or when Clay's global rule on merging your own PRs covers
+  it; otherwise unwatch and report that the PR is ready.
