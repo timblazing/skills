@@ -29,7 +29,7 @@
     ]
   },
   "enabledPlugins": {
-    "firecrawl@claude-plugins-official": true,
+    "firecrawl@claude-plugins-official": false,
     "cloudflare@cloudflare": true
   },
   "extraKnownMarketplaces": {
