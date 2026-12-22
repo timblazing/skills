@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Runs a heavy command (an iOS build, usually) without overloading the Mac:
 #   mac-throttle <command> [args...]
-# - Background priority for the command and everything it starts, so other work gets the CPU and disk first.
+# - At most half the cores: exports the job count as XCODE_JOBS, and gives it to every xcodebuild and make inside.
+# - Slightly lower priority (nice), so the apps in use go first. Never taskpolicy -b: it confines the build to the
+#   efficiency cores, which put a 5-minute build on course for over an hour.
 # - One at a time: a second throttled command waits for the first to finish.
-# Nested calls run directly. Set MAC_THROTTLE_OFF=1 to run at full speed.
+# Nested calls run directly. XCODE_JOBS=<n> changes the cap; MAC_THROTTLE_OFF=1 runs without any limit.
 set -euo pipefail
 [[ $# -gt 0 ]] || { echo "Usage: mac-throttle <command> [args...]" >&2; exit 2; }
 if [[ -n "${MAC_THROTTLED:-}" || -n "${MAC_THROTTLE_OFF:-}" || "$(uname)" != Darwin ]]; then exec "$@"; fi
@@ -11,8 +13,23 @@ if [[ -n "${MAC_THROTTLED:-}" || -n "${MAC_THROTTLE_OFF:-}" || "$(uname)" != Dar
 export MAC_THROTTLED=1
 lock="$HOME/Library/Caches/mac-throttle.lock"
 mkdir -p "${lock%/*}"
-echo "mac-throttle: running at background priority, one build at a time (waits here if another is running)." >&2
-/usr/bin/lockf -k "$lock" /usr/sbin/taskpolicy -b "$@" <&0 &
+
+cores="$(sysctl -n hw.ncpu)"
+export XCODE_JOBS="${XCODE_JOBS:-$(( (cores + 1) / 2 ))}"
+export MAKEFLAGS="${MAKEFLAGS:--j$XCODE_JOBS}"
+# xcodebuild takes its limit only as an argument, so scripts inside find this one first.
+shim="$HOME/Library/Caches/mac-throttle-bin"
+mkdir -p "$shim"
+cat > "$shim/xcodebuild" <<'EOF'
+#!/bin/bash
+for arg in "$@"; do [[ "$arg" == -jobs ]] && exec /usr/bin/xcodebuild "$@"; done
+exec /usr/bin/xcodebuild -jobs "$XCODE_JOBS" "$@"
+EOF
+chmod +x "$shim/xcodebuild"
+export PATH="$shim:$PATH"
+
+echo "mac-throttle: using up to $XCODE_JOBS of $cores cores, one build at a time (waits here if another is running)." >&2
+/usr/bin/lockf -k "$lock" /usr/bin/nice -n 10 "$@" <&0 &
 pid=$!
 
 # Stopping this wrapper must stop the whole build too: Xcode's helpers run in their own process groups, and a build
