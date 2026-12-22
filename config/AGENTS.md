@@ -17,7 +17,7 @@
 ## Local machine
 - Never start Docker, Colima, Podman, OrbStack, Lima, or any other local VM or container runtime on this Mac.
 - Stop any dev server or background process you started once the user is done with it.
-- Run every iOS build on the Mac (`xcodebuild`, Theos `make`, or a script that calls them) through `~/.local/bin/mac-throttle <command>`. It keeps the build at background priority and lets only one run at a time; a second one waits, so don't kill it or work around it.
+- Run every iOS build on the Mac (`xcodebuild`, Theos `make`, or a script that calls them) through `~/.local/bin/mac-throttle <command>`. It caps the build at 70% of the cores and lets only one run at a time; a second one waits, so don't kill it or work around it.
 
 ## iOS Simulator / Android Emulator
 - Never boot, open, or install to a simulator or emulator without approval in the current conversation (`device_open`, `xcrun simctl boot`, `npx expo run:ios|android`, simulator `xcodebuild`).
