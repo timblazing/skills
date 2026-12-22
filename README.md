@@ -11,6 +11,7 @@ Personal collection of reusable agent skills, minimal global rules, and shared C
 What `install.sh` does:
 - Symlinks every skill in `skills/` into `~/.agents/skills`, `~/.claude/skills`, and `~/.gemini/config/skills`, and prunes removed skills. Skills the Cloudflare plugin already gives Claude Code are left out of `~/.claude/skills`, so Claude doesn't load them twice; Gemini and Codex still get them.
 - Symlinks `config/AGENTS.md` to `~/.agents/AGENTS.md`, `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, and `~/.gemini/AGENTS.md`.
+- Symlinks the helpers in `bin/` into `~/.local/bin`. `mac-throttle <command>` runs a heavy command at background priority, one at a time across the Mac.
 - Merges `config/claude/settings.json` into `~/.claude/settings.json` while keeping machine-local keys (`model`, `effortLevel`, `theme`, `outputStyle`).
 
 To opt out of specific skills on a machine, list their names (one per line) in `~/.config/agent-skills/skip`.

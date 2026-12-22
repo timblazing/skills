@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Link every skill in ./skills into ~/.agents/skills, ~/.claude/skills, and
-# ~/.gemini/config/skills, link the minimal shared AGENTS.md, and merge shared
-# Claude Code settings. Safe to re-run after every `git pull`.
+# ~/.gemini/config/skills, link the minimal shared AGENTS.md and the helpers in
+# ./bin, and merge shared Claude Code settings. Safe to re-run after every `git pull`.
 #
 # Per-machine opt-outs: list skill names, one per line, in
 #   ~/.config/agent-skills/skip
@@ -89,6 +89,12 @@ if [[ -f "$HOME/.codex/AGENTS.md" && ! -L "$HOME/.codex/AGENTS.md" ]] && head -n
   rm "$HOME/.codex/AGENTS.md"
 fi
 link "../.agents/AGENTS.md" "$HOME/.codex/AGENTS.md" config
+
+# Command-line helpers.
+mkdir -p "$HOME/.local/bin"
+for tool in "$repo"/bin/*; do
+  link "$tool" "$HOME/.local/bin/$(basename "$tool")" bin
+done
 
 # Clean up retired config links/files from earlier versions of this installer.
 for old in \
