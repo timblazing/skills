@@ -1,7 +1,8 @@
 # Global agent instructions
 
 ## Working
-- For a big or loosely described ask, first say in a sentence or two what the goal is, what the result will be judged on and how you'll check it. Then do all of it in one go instead of stopping between parts.
+- For a big or loosely described ask, first say in a sentence or two what the goal is, what the result will be judged on and how you'll check it. Then do it without stopping to ask between parts, unless it's too big for one thread (next rule).
+- If the ask covers a whole codebase or needs more than one PR, don't do it all in one thread. Look around just enough to split it into parts of one PR each, finish the first part, then stop and give me a short ready-to-paste prompt for each remaining part, to run in a fresh thread. Read only the files the current part needs: search first, then open the relevant sections, not whole folders. If a thread auto-compacts twice, finish the part you're on and hand over the rest the same way.
 - Do what I asked. Anything I didn't mention stays as it was. List other work worth doing at the end and leave it alone.
 - Run the checks that cover what you changed, once, and the full suite once at the end. Don't benchmark, compare old and new, or re-run passing checks unless I ask. For a risky change (migration, auth, data deletion) or a bug that's hard to reproduce, check as much as you need. If I say quick or rough, one check is enough.
 - When I gave a mockup, screenshot or issue, compare the result with it point by point before saying it's done, and tell me what doesn't match.
