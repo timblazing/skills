@@ -12,4 +12,14 @@ export MAC_THROTTLED=1
 lock="$HOME/Library/Caches/mac-throttle.lock"
 mkdir -p "${lock%/*}"
 echo "mac-throttle: running at background priority, one build at a time (waits here if another is running)." >&2
-exec /usr/bin/lockf -k "$lock" /usr/sbin/taskpolicy -b "$@"
+/usr/bin/lockf -k "$lock" /usr/sbin/taskpolicy -b "$@" <&0 &
+pid=$!
+
+# Stopping this wrapper must stop the whole build too: Xcode's helpers run in their own process groups, and a build
+# left behind would no longer hold the lock.
+tree() { local child; for child in $(pgrep -P "$1"); do tree "$child"; done; echo "$1"; }
+stop() { trap '' INT TERM HUP; kill -TERM $(tree "$pid") 2>/dev/null || true; wait "$pid" 2>/dev/null || true; exit "$1"; }
+trap 'stop 130' INT
+trap 'stop 143' TERM
+trap 'stop 129' HUP
+wait "$pid"
