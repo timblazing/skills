@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Runs a heavy command (an iOS build, usually) without overloading the Mac:
 #   mac-throttle <command> [args...]
-# - At most 70% of the cores: exports the job count as XCODE_JOBS, and gives it to every xcodebuild and make inside.
+# - At most half the cores: exports the job count as XCODE_JOBS, and gives it to every xcodebuild and make inside.
 # - Slightly lower priority (nice), so the apps in use go first. Never taskpolicy -b: it confines the build to the
-#   efficiency cores, which made a build of a few minutes take over an hour.
+#   efficiency cores, which put a 5-minute build on course for over an hour.
 # - One at a time: a second throttled command waits for the first to finish.
 # Nested calls run directly. XCODE_JOBS=<n> changes the cap; MAC_THROTTLE_OFF=1 runs without any limit.
 set -euo pipefail
@@ -15,7 +15,7 @@ lock="$HOME/Library/Caches/mac-throttle.lock"
 mkdir -p "${lock%/*}"
 
 cores="$(sysctl -n hw.ncpu)"
-export XCODE_JOBS="${XCODE_JOBS:-$(( cores * 7 / 10 > 0 ? cores * 7 / 10 : 1 ))}"
+export XCODE_JOBS="${XCODE_JOBS:-$(( (cores + 1) / 2 ))}"
 export MAKEFLAGS="${MAKEFLAGS:--j$XCODE_JOBS}"
 # xcodebuild takes its limit only as an argument, so scripts inside find this one first.
 shim="$HOME/Library/Caches/mac-throttle-bin"
