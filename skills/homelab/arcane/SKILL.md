@@ -71,7 +71,7 @@ Arcane’s API now covers substantially more than basic Docker lifecycle operati
 - **Durable jobs:** run history, offline edge recovery, retry, cancel, acknowledge, and resolve-after-review workflows.
 - **Updates:** digest and semantic tag-based strategies, per-container/project outcomes, label filters, and hidden-container metadata.
 - **Backups:** encrypted Arcane system and Docker-volume backups to local storage, S3, or both; recovery keys; discovery; retention; selected-file restore.
-- **GitOps:** pull/deploy syncs plus v2.12 “Back up to Git,” conflict preview/resolution, binary-file support, and existing-project linking.
+- **GitOps:** pull/deploy syncs plus “Back up to Git,” conflict preview/resolution, binary-file support, and existing-project linking.
 - **Security:** Trivy summaries/findings, ignore rules, fix-available filtering, CSV export, configurable Trivy files, and image patching.
 - **Networking:** IPv6 visibility, subnet/gateway data, and optional IP ranges.
 - **Swarm:** services, nodes, tasks, stacks, configs, secrets, join tokens, and cluster lifecycle.
@@ -110,8 +110,8 @@ Never retry a mutation blindly after a timeout. Check the Activity Center, Event
 
 ## Streaming and background operations
 
-Deploys, pulls, builds, updates, backups, restores, and prunes may return an activity or streamed output. Arcane v2.12 supports durable jobs and queued activities. Treat terminal activity statuses—not socket closure—as completion. A remote job marked **Needs attention** can block later runs; inspect its output and affected resources before using resolve-after-review.
+Deploys, pulls, builds, updates, backups, restores, and prunes may return an activity or streamed output. Arcane supports durable jobs and queued activities. Treat terminal activity statuses—not socket closure—as completion. A remote job marked **Needs attention** can block later runs; inspect its output and affected resources before using resolve-after-review.
 
-## Current-release notes relevant to automation
+## Release-specific behavior
 
-Compared with the original v2.9-era skill, v2.11–v2.12 added durable offline job recovery, Docker daemon event ingestion, tag-based updates, label filtering, Git backup mode, S3 backup discovery, vulnerability CSV/fix filters, IPv6 visibility, container-log downloads, and additional edge job routes. Always use `/api/version` before assuming release-specific behavior.
+Always use `/api/version` before assuming release-specific behavior.

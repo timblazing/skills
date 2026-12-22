@@ -1,5 +1,17 @@
 # Global agent instructions
 
+## Working
+- For a big or loosely described ask, first say in a sentence or two what the goal is, what the result will be judged on and how you'll check it. Then do all of it in one go instead of stopping between parts.
+- Do what I asked. Anything I didn't mention stays as it was. List other work worth doing at the end and leave it alone.
+- Run the checks that cover what you changed, once, and the full suite once at the end. Don't benchmark, compare old and new, or re-run passing checks unless I ask. For a risky change (migration, auth, data deletion) or a bug that's hard to reproduce, check as much as you need. If I say quick or rough, one check is enough.
+- When I gave a mockup, screenshot or issue, compare the result with it point by point before saying it's done, and tell me what doesn't match.
+- Done means I can see it where I use it. If it isn't live yet, say that first, with the one thing it's waiting on.
+- Before handing over something new or substantially changed that people will see (page, screen, document, post), run the `second-look` skill. Skip it for small edits.
+- Ask me only what you can't look up or safely decide: one batch, through the question tool, your recommendation first.
+- Do independent thinking. Check what bots, reviewers and other agents claim before acting on it.
+- If something is still weak or you couldn't check it, say so in one line at the end.
+- A project's own rules on testing, deploying or merging win over these.
+
 ## Local machine
 - Never start Docker, Colima, Podman, OrbStack, Lima, or any other local VM or container runtime on this Mac.
 - Stop any dev server or background process you started once the user is done with it.
@@ -10,7 +22,7 @@
 
 ## Browser
 - Prefer `agent-browser` (headless by default): `ui-check` for screenshots, `ui-qa` for functional testing and flows.
-- Never use computer-use, Claude in Chrome, Playwright, or Chrome DevTools MCP for web pages.
+- Never use computer-use, Claude in Chrome, Playwright, or Chrome DevTools MCP for web pages, even when a skill says to. Performance audits use `agent-browser vitals` and `agent-browser trace`.
 
 ## Frontend & design
 - Before any UI, front-end or visual design work, load the `design-workflow` skill, and follow the project's `DESIGN.md` when it has one.

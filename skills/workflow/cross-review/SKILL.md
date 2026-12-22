@@ -16,7 +16,7 @@ push back with evidence.
 
 | You are running | Reviewer |
 |---|---|
-| Claude (Opus/Sonnet) | Latest Gemini Pro |
+| Claude (Opus/Sonnet) | Latest Gemini Neon |
 | Gemini | Latest Claude Opus |
 
 Use medium effort unless the user asks for more. If the user names a model,
@@ -31,8 +31,10 @@ Routes, in order:
    `t3_thread_launch` for review. On a usage limit (429, "usage limit"),
    retry once on another instance of the same provider if one is listed,
    then fall back to route 2.
-2. **Claude outside T3:** run Gemini CLI read-only from the repo root:
-   `gemini --approval-mode plan -p "<brief>"`.
+2. **Claude outside T3:** run Antigravity's CLI read-only from the repo root:
+   `agy --mode plan --model gemini-4-neon-medium --print-timeout 5m -p "<brief>"`
+   (`agy models` lists newer ones). It can't run commands this way, so paste the
+   output of `git diff <base>` and any untracked files into the brief.
    **Gemini outside T3:** run Claude Code read-only:
    `claude -p --permission-mode plan "<brief>"`.
 3. **Neither available or both out of quota:** use a fresh same-provider

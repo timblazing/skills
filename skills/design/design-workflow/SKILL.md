@@ -97,12 +97,15 @@ throughout. Executor doesn't surface Doop's HUMAN FEEDBACK blocks on its own: ch
 **After the code change**, before reporting done:
 
 1. Check the result: `ui-check` screenshots at desktop and phone widths (and dark mode if the
-   system has it); `ui-qa` for flows and forms.
-2. Bring the canvas in step with the live pages. Every frame that shows a changed page gets the
+   system has it); `ui-qa` for flows and forms. Put the screenshot next to the approved mockup or
+   frame and fix every difference.
+2. New page, new screen or a substantial redesign: run `second-look` on the screenshots. Skip it for
+   smaller changes.
+3. Bring the canvas in step with the live pages. Every frame that shows a changed page gets the
    same change: renamed titles, removed or added sections, new copy (`edit_frame_html` for small
    edits, `update_frame` to rename). Then `get_frame_screenshot` it.
-3. Update `DESIGN.md` when the change touched a rule it states.
-4. Say in the reply what changed in the canvas and `DESIGN.md`, or that neither needed a change.
+4. Update `DESIGN.md` when the change touched a rule it states.
+5. Say in the reply what changed in the canvas and `DESIGN.md`, or that neither needed a change.
 
 ## Mode C: small change without a system
 
@@ -119,18 +122,21 @@ Match what is already there; don't invent a direction. Load the one narrow skill
 | Design system canvas, iteration, comments, versions | `tools.doop.*` via Executor |
 | Write the system into the repo | `create-design-md` |
 | A page with no system, quickly | `design-taste-frontend` |
+| Fresh-eyes check of a finished page or screen, "make it better" | `second-look` |
 | Review a whole screen or flow | `better-interface` |
+| Ready-made React pieces on coss ui, in a project that uses it | `devl`, where installed; the project's system still sets the look |
 | One domain: layout, typography, colour, surfaces, motion, copy, accessibility | `better-layout`, `better-typography`, `better-colors`, `better-ui`, `better-motion`, `better-writing`, `better-accessibility` |
 | Review a diff or PR for interface problems | `interface-review` (Clay invokes it) |
-| Review animations | `review-animations` |
+| Review animations | `review-animations` (Clay invokes it) |
 | Content jumping as it loads | `fix-layout-shift` |
-| Choosing a library (components, charts, toasts…) | `pick-ui-library` |
+| Choosing a library (components, charts, toasts…) | `pick-ui-library` (Clay invokes it) |
 | React or Next.js performance | `vercel-react-best-practices` |
 | A project already on `@ui-sdk` | `ui-sdk` |
 | Screenshots / clicking through flows | `ui-check` / `ui-qa` |
 | Nothing installed fits | UI Skills MCP: `list_skills`, then `get_skill`. Use it for this task, don't install it, and tell Clay if it is worth adding to the skills repo. |
 
-Load one skill, two for two clear angles; never more than three at once.
+Load one skill, two for two clear angles; never more than three at once. `better-interface` is the exception: it
+loads its own set.
 
 ## Always
 

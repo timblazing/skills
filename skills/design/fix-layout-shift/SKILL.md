@@ -1,6 +1,6 @@
 ---
 name: fix-layout-shift
-description: Find and fix every layout shift in an app — content that jumps when fonts, images, or data arrive, buttons that move right before you click them, text that changes width when a number updates, and shifts that happen after interaction, not just on load. Loads every page on a slow connection with the cache disabled at mobile and desktop widths, records each shift with the elements that moved, fixes the cause instead of the symptom, and records a before/after video of every fix. Use when asked to find, audit, or fix layout shift, CLS, jumping or jumpy content, janky loading, "the button moved when I clicked", or flicker on load. For motion that feels wrong use review-animations; for dropped frames use animation-performance.
+description: Find and fix every layout shift in an app — content that jumps when fonts, images, or data arrive, buttons that move right before you click them, text that changes width when a number updates, and shifts that happen after interaction, not just on load. Loads every page on a slow connection with the cache disabled at mobile and desktop widths, records each shift with the elements that moved, fixes the cause instead of the symptom, and records a before/after video of every fix. Use when asked to find, audit, or fix layout shift, CLS, jumping or jumpy content, janky loading, "the button moved when I clicked", or flicker on load. For motion that feels wrong use review-animations.
 ---
 
 # Fixing Layout Shift
@@ -13,7 +13,7 @@ If the user runs this skill on its own, with no request attached, reply only wit
 
 Otherwise, start on the request.
 
-A hunting skill. It does one thing: find content that moves when the user didn't move it, trace each move to its cause, fix that cause, and prove the fix on video. It does not polish visuals (that's `emil-design-eng`), stress-test with long data (that's `break-ui`), or tune motion (that's `review-animations`).
+A hunting skill. It does one thing: find content that moves when the user didn't move it, trace each move to its cause, fix that cause, and prove the fix on video. It does not polish visuals (that's `better-ui`), stress-test with long data, or tune motion (that's `review-animations`).
 
 ## Operating Posture
 
@@ -176,3 +176,18 @@ Plain and visual. A layout shift is easiest to understand on video, so point at 
 ---
 
 Before/after examples and docs for this skill: https://aiforui.dev/skills/fix-layout-shift
+
+## Clay's setup
+
+These rules override the steps above where they conflict.
+
+- **Use `agent-browser`, not Playwright.** Install nothing in the project. The harness is a shell script
+  that runs these steps for each route and width, with its own `--session`:
+  1. `agent-browser --session <s> --init-script <observer.js> open about:blank`, then `set viewport`
+     (or `set device`). The observer file calls the function from Phase 2.
+  2. `node <this skill>/throttle.mjs "$(agent-browser --session <s> get cdp-url)" 4 &` for Slow 4G,
+     cache off and a 4x slower CPU (leave out the `4` on desktop). Wait for `ready`.
+  3. `record start <file>.webm`, `open <route>`, wait for the page to settle plus 3 seconds, read
+     `window.__shifts` with `eval`, `record stop`.
+  4. Stop the throttle process and `close` the session.
+- **Signed-in pages:** `agent-browser auth save` and `auth login`, or `--profile`. Clay signs in.

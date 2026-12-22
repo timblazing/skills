@@ -17,6 +17,29 @@ gemini="$HOME/.gemini/config/skills"
 skip_file="${XDG_CONFIG_HOME:-$HOME/.config}/agent-skills/skip"
 backup="$HOME/.agents/backups/$(date +%Y%m%d-%H%M%S)"
 
+# Skills the enabled Cloudflare plugin already gives Claude Code. Linking them into
+# ~/.claude/skills too would load each one twice.
+plugin_skills=""
+if command -v python3 >/dev/null; then
+  plugin_skills="$(python3 -I - "$HOME/.claude" "$repo/config/claude/settings.json" <<'PY' || true
+import glob, json, os, sys
+home, shared = sys.argv[1:]
+name = "cloudflare@cloudflare"
+try:
+    enabled = json.load(open(shared)).get("enabledPlugins", {}).get(name)
+    installs = json.load(open(f"{home}/plugins/installed_plugins.json"))["plugins"].get(name, [])
+except (OSError, ValueError, KeyError):
+    sys.exit()
+if enabled:
+    for i in installs:
+        if i.get("scope") == "user":
+            for f in glob.glob(os.path.join(i["installPath"], "skills", "*", "SKILL.md")):
+                print(os.path.basename(os.path.dirname(f)))
+PY
+)"
+fi
+from_plugin() { grep -qxF "$1" <<<"$plugin_skills"; }
+
 mkdir -p "$agents" "$claude" "$gemini" "$HOME/.codex" "$HOME/.gemini"
 
 skipped() { [[ -f "$skip_file" ]] && grep -qxF "$1" "$skip_file"; }
@@ -45,7 +68,11 @@ while IFS= read -r skill_file; do
     continue
   fi
   link "$dir" "$agents/$name" agents
-  link "../../.agents/skills/$name" "$claude/$name" claude
+  if [[ "$dir" == "$repo/skills/cloudflare"* ]] && from_plugin "$name"; then
+    [[ -L "$claude/$name" ]] && rm "$claude/$name" && echo "  unlinked $claude/$name (from plugin)"
+  else
+    link "../../.agents/skills/$name" "$claude/$name" claude
+  fi
   link "../../../.agents/skills/$name" "$gemini/$name" gemini
 done < <(find "$repo/skills" -mindepth 2 -name SKILL.md -print | sort)
 

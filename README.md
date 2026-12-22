@@ -9,7 +9,7 @@ Personal collection of reusable agent skills, minimal global rules, and shared C
 ```
 
 What `install.sh` does:
-- Symlinks every skill in `skills/` into `~/.agents/skills`, `~/.claude/skills`, and `~/.gemini/config/skills`, and prunes removed skills.
+- Symlinks every skill in `skills/` into `~/.agents/skills`, `~/.claude/skills`, and `~/.gemini/config/skills`, and prunes removed skills. Skills the Cloudflare plugin already gives Claude Code are left out of `~/.claude/skills`, so Claude doesn't load them twice; Gemini and Codex still get them.
 - Symlinks `config/AGENTS.md` to `~/.agents/AGENTS.md`, `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, and `~/.gemini/AGENTS.md`.
 - Merges `config/claude/settings.json` into `~/.claude/settings.json` while keeping machine-local keys (`model`, `effortLevel`, `theme`, `outputStyle`).
 
@@ -21,8 +21,8 @@ To opt out of specific skills on a machine, list their names (one per line) in `
 - **Frontend** (`skills/frontend`): `agent-browser`, `ui-check` (screenshots), `ui-qa` (flows), `ui-sdk`, `vercel-react-best-practices`
 - **Cloudflare:** `skills/cloudflare/*`
 - **Homelab:** `arcane`, `beszel`, `tailscale`
-- **Workflow** (from [tstack](https://github.com/t3dotgg/tstack), adapted for Claude + Gemini): `full-send`, `full-stop`, `file-pr`, `babysit-pr`, `leaving-pr-comments`, `catch-up`, `cross-review`
-- **Quality:** `deslop`, `thermo-nuclear-code-quality-review`, `create-verification-skill`, `maintain-verification-skill` ([cursor/plugins](https://github.com/cursor/plugins)); `grill-me`, `grilling`, `improve-codebase-architecture`, `codebase-design`, `domain-modeling` ([mattpocock/skills](https://github.com/mattpocock/skills))
+- **Workflow** (from [tstack](https://github.com/t3dotgg/tstack), adapted for Claude + Gemini): `full-send`, `full-stop`, `file-pr`, `babysit-pr`, `leaving-pr-comments`, `catch-up`, `cross-review`; plus `next-up` (what to work on next, getting issues agent-ready)
+- **Quality:** `second-look` (fresh-eyes critique of anything people will see), `deslop`, `thermo-nuclear-code-quality-review`, `create-verification-skill`, `maintain-verification-skill` ([cursor/plugins](https://github.com/cursor/plugins)); `grill-me`, `grilling`, `improve-codebase-architecture`, `codebase-design`, `domain-modeling` ([mattpocock/skills](https://github.com/mattpocock/skills))
 
 Vendored skills keep their upstream text; local changes sit in a "Clay's setup" section at the end, or are noted in the commit. Upstream licenses are in each group folder.
 
