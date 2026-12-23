@@ -1,6 +1,6 @@
 ---
 name: second-look
-description: Fresh-eyes critique of something people will see (page, app screen, document, README, post, email, slides, chart), followed by specific fixes. Use when Clay says "second look", "fresh eyes", "polish this" or gives a vague follow-up like "make it better", and before handing over a new or substantially changed visible result.
+description: Fresh-eyes critique of something people will see (page, app screen, document, README, post, email, slides, chart), followed by specific fixes. Use when Clay says "second look", "fresh eyes", "polish this" or gives a vague follow-up like "make it better". Only when Clay asks.
 ---
 
 # Second look
@@ -11,7 +11,7 @@ result, then you fix what it found. This skill is Clay's standing request for th
 ## When to skip
 
 Skip it, without mentioning it, for a small edit to something already approved (a label, a colour, a
-spacing value, a bug fix that doesn't change the look), for code nobody sees (use `cross-review`),
+spacing value, a bug fix that doesn't change the look), for code nobody sees,
 and when Clay asked for something quick or rough. When Clay asks for it by name, always run it.
 
 ## 1. Gather what the critic needs

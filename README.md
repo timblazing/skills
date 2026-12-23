@@ -18,14 +18,17 @@ To opt out of specific skills on a machine, list their names (one per line) in `
 
 ## Included skills
 
-- **Design** (`skills/design`): `design-workflow` is the entry point for all UI work and picks the rest. `extract-taste`, `create-design-md`, `find-references` ([ibelick/skills](https://github.com/ibelick/skills)); `design-taste-frontend` ([tasteskill](https://github.com/leonxlnx/taste-skill)); `interface-review`, `better-interface` and its `better-*` domain skills ([jakubkrehel/skills](https://github.com/jakubkrehel/skills)); `pick-ui-library`, `fix-layout-shift`, `review-animations` ([emilkowalski/skills](https://github.com/emilkowalski/skills))
-- **Frontend** (`skills/frontend`): `agent-browser`, `ui-check` (screenshots), `ui-qa` (flows), `ui-sdk`, `vercel-react-best-practices`
-- **Cloudflare:** `skills/cloudflare/*`
+- **Workflow:** `pr` (branch to live: PR, risk, Greptile review, merge, deploy; also "full send" and "full stop"), `next-up` (what to work on next, getting issues agent-ready)
+- **Design:** `design-workflow` is the entry point for all UI work; it uses `extract-taste`, `create-design-md` and `find-references` ([ibelick/skills](https://github.com/ibelick/skills))
+- **Checking:** `ui-check` (screenshots), `ui-qa` (flows), `agent-browser`, `second-look` (fresh-eyes critique, on request), `deslop` ([cursor/plugins](https://github.com/cursor/plugins))
 - **Homelab:** `arcane`, `beszel`, `tailscale`
-- **Workflow** (from [tstack](https://github.com/t3dotgg/tstack), adapted for Claude + Gemini): `full-send`, `full-stop`, `file-pr`, `babysit-pr`, `leaving-pr-comments`, `catch-up`, `cross-review`; plus `next-up` (what to work on next, getting issues agent-ready)
-- **Quality:** `second-look` (fresh-eyes critique of anything people will see), `deslop`, `thermo-nuclear-code-quality-review`, `create-verification-skill`, `maintain-verification-skill` ([cursor/plugins](https://github.com/cursor/plugins)); `grill-me`, `grilling`, `improve-codebase-architecture`, `codebase-design`, `domain-modeling` ([mattpocock/skills](https://github.com/mattpocock/skills))
+- **Cloudflare:** `skills/cloudflare/*` (Claude Code gets these from the Cloudflare plugin instead)
 
-Vendored skills keep their upstream text; local changes sit in a "Clay's setup" section at the end, or are noted in the commit. Upstream licenses are in each group folder.
+`pr` started from [tstack](https://github.com/t3dotgg/tstack). Vendored skills keep their upstream text; local changes are noted in the commit. Upstream licenses are in each group folder.
+
+## Archive
+
+`archive/` holds skills that aren't installed. To bring one back, `git mv` it to the same place under `skills/`, push and run `./install.sh`. The design skills there lean on each other (`better-interface` needs the other `better-*` skills), so bring those back together.
 
 ## Design workflow
 
