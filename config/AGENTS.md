@@ -15,6 +15,7 @@
 - Never boot, open or install to an iOS Simulator or Android Emulator unless I approve it in this conversation.
 - Run iOS builds through `~/.local/bin/mac-throttle <command>`. If it waits, let it.
 - Stop dev servers and background processes you started.
+- Schedule automations and recurring checks on `anton` (always on), not this Mac, unless they need macOS.
 
 ## Tools
 - Web pages: `ui-check` for screenshots, `ui-qa` for flows, otherwise `agent-browser`. No other browser tool.
