@@ -21,7 +21,8 @@
 - Web pages: `ui-check` for screenshots, `ui-qa` for flows, otherwise `agent-browser`. No other browser tool.
 - UI work: load `design-workflow` first.
 - Ask before any write to an external service (sending, posting, DNS, Tailscale), except GitHub in `timblazing/*`.
-- Doop, Screenrove, Greptile and other apps: through Executor, as `tools.<app>.*`.
+- MCP servers live in T3 Code (Settings → Tools), on the Mac and `anton` separately: Context7, Doop, Screenrove, Shoogle and UI Skills in every project, Home Assistant only in `homelab`. Add or change one on both machines.
+- No MCP server for GitHub (`gh`) or Greptile (the `pr` skill's PR comment).
 - Cloudflare: `cf`, or Wrangler when the project has a config for it. Tailnet: the `tailscale` skill. Homelab docs: `~/DEV/github/homelab`.
 
 ## Replies

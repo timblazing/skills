@@ -51,8 +51,7 @@
       "$defaults",
       "**Source control**: GitHub user `timblazing`; `github.com/timblazing/*` repos are the owner's and trusted.",
       "**Machines**: the owner's Mac, `anton`, and `raygun` on the Tailscale tailnet (`*.ts.net`, `100.x`, `*.blasingame.dev`).",
-      "**Secrets**: Infisical holds shared credentials; `.env` files and `~/.ssh` stay out of transcripts.",
-      "**External apps**: the self-hosted Executor gateway (`executor.blasingame.dev`) is a trusted internal service."
+      "**Secrets**: Infisical holds shared credentials; `.env` files and `~/.ssh` stay out of transcripts."
     ],
     "soft_deny": [
       "$defaults",

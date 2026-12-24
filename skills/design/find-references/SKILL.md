@@ -182,4 +182,4 @@ work: don't publish a board unless the user decides to.
 
 Vendored from [ibelick/skills](https://github.com/ibelick/skills/tree/62ac2c76e189f040b8088e45be3ff4508b04f1b1/skills/find-references) at `62ac2c7`, MIT (`../LICENSE-ibelick`). The text above is upstream.
 
-- This is one of three inspiration sources in `design-workflow` step 1. Use it for a moodboard that leaps across fields from one reference. For real product screens, flows and a product's measured design guide, use Screenrove (`tools.screenrove.*` via Executor); for landing and marketing pages, `tools.doop.search_inspiration`. Never Mobbin.
+- This is one of three inspiration sources in `design-workflow` step 1. Use it for a moodboard that leaps across fields from one reference. For real product screens, flows and a product's measured design guide, use Screenrove (the `screenrove` MCP server); for landing and marketing pages, Doop's `search_inspiration`. Never Mobbin.

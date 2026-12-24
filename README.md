@@ -36,5 +36,5 @@ New product: inspiration (Screenrove MCP, Doop `search_inspiration`, `find-refer
 
 MCP servers the workflow uses (configured in T3 Code, the only client in use):
 - Doop: `https://doop.design/mcp`
-- Screenrove: `https://screenrove.com/mcp?tools=screens` with header `X-Screenrove-Sign-In: 1` (free; sign in once for `get_design`)
+- Screenrove: `https://screenrove.com/mcp?tools=screens` with header `Authorization: Bearer <API key>`, made on screenrove.com (T3 Code can't use its OAuth sign-in)
 - UI Skills: `https://www.ui-skills.com/mcp`, a fallback for a need no installed skill covers
