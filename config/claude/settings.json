@@ -51,7 +51,7 @@
     "environment": [
       "$defaults",
       "**Source control**: GitHub user `timblazing`; `github.com/timblazing/*` repos are the owner's and trusted.",
-      "**Machines**: the owner's Mac, `anton`, and `raygun` on the Tailscale tailnet (`*.ts.net`, `100.x`, `*.blasingame.dev`).",
+      "**Machines**: the owner's Mac, `t3os`, `anton`, and `raygun` on the Tailscale tailnet (`*.ts.net`, `100.x`, `*.blasingame.dev`).",
       "**Secrets**: Infisical holds shared credentials; `.env` files and `~/.ssh` stay out of transcripts."
     ],
     "soft_deny": [

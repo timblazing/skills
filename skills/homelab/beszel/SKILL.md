@@ -5,7 +5,7 @@ description: "Query Clay's Beszel monitoring (hardware, OS, disks, SMART, ZFS, c
 
 # Beszel (PocketBase REST API)
 
-Read-only health and resource checks against Clay's Beszel hub on **raygun** (`$BESZEL_URL`, plain HTTP over Tailscale). It tracks `anton`, `homeassistant`, `mac`, `raygun`, and `truenas`.
+Read-only health and resource checks against Clay's Beszel hub on **raygun** (`$BESZEL_URL`, plain HTTP over Tailscale). It tracks `anton`, `homeassistant`, `mac`, `raygun`, and `t3os`.
 
 Prefer the helper script: it handles authentication, URL encoding, pagination, host-name mapping, and concise output. Query PocketBase directly only for fields the helper does not expose.
 
@@ -42,7 +42,7 @@ The homelab's reference is [timblazing/homelab](https://github.com/timblazing/ho
 |---|---|
 | `hosts.md` (OS, CPU, RAM, disk) | `details`, `disks` |
 | `hosts.md` (systemd units: runners, Tailscale) | `services actions.runner`, `services tailscaled` |
-| `storage.md` (pools) | `zfs`, `disks truenas` |
+| `storage.md` (disks) | `disks t3os` |
 
 ## Verified collections and useful fields
 

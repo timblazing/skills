@@ -5,7 +5,7 @@ description: "Inspect Clay's Arcane Docker manager (every homelab server is an A
 
 # Arcane Docker Management
 
-Arcane manager runs on **raygun** (`$ARCANE_URL`, plain HTTP over Tailscale) and manages local and edge Docker environments through a versioned REST API. Live instance: **v3.2.0**. Environments: `raygun` (local, ID `0`), plus edge agents on `anton` and `truenas`.
+Arcane manager runs on **raygun** (`$ARCANE_URL`, plain HTTP over Tailscale) and manages local and edge Docker environments through a versioned REST API. Live instance: **v3.5.0**. Environments: `raygun` (local, ID `0`), plus edge agents on `anton` and `t3os`.
 
 Prefer `scripts/arcane.py` for read-only checks. It handles auth, environment-name resolution, pagination, offline edge environments and compact output. For mutations, read the live OpenAPI operation first.
 
@@ -47,7 +47,7 @@ The homelab's reference is [timblazing/homelab](https://github.com/timblazing/ho
 | `hosts.md` (managed-by, online status) | `environments`, `health` |
 | Image auto-update schedule | `jobs raygun`, `jobs anton` |
 
-External Compose files live in `~/docker/<app>/` on raygun and anton, and `/mnt/docker` on truenas (from the `com.docker.compose.project.working_dir` label). Resolve current labels rather than assuming the original external path is still active.
+External Compose files live in `~/docker/<app>/` on raygun and anton, and `~/Code/arcane-agent` on t3os (from the `com.docker.compose.project.working_dir` label). Resolve current labels rather than assuming the original external path is still active.
 
 ## API conventions (verified on v3.2.0)
 

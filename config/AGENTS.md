@@ -15,13 +15,13 @@
 - Never boot, open or install to an iOS Simulator or Android Emulator unless I approve it in this conversation.
 - Run iOS builds through `~/.local/bin/mac-throttle <command>`. If it waits, let it.
 - Stop dev servers and background processes you started.
-- Schedule automations and recurring checks on `anton` (always on), not this Mac, unless they need macOS.
+- Schedule automations and recurring checks on `t3os` (always on), not this Mac, unless they need macOS.
 
 ## Tools
 - Web pages: `ui-check` for screenshots, `ui-qa` for flows, otherwise `agent-browser`. No other browser tool.
 - UI work: load `design-workflow` first.
 - Ask before any write to an external service (sending, posting, DNS, Tailscale), except GitHub in `timblazing/*`.
-- MCP servers live in T3 Code (Settings → Tools), on the Mac and `anton` separately: Context7, Doop, Screenrove, Shoogle and UI Skills in every project, Home Assistant only in `homelab`. Add or change one on both machines.
+- MCP servers live in T3 Code (Settings → Tools), on the Mac, `anton` and `t3os` separately: Context7, Doop, Screenrove, Shoogle and UI Skills in every project, Home Assistant only in `homelab`. Add or change one on all three machines.
 - No MCP server for GitHub (`gh`) or Greptile (the `pr` skill's PR comment).
 - Cloudflare: `cf`, or Wrangler when the project has a config for it. Tailnet: the `tailscale` skill. Homelab docs: `~/DEV/github/homelab`.
 
