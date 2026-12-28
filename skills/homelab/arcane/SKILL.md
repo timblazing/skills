@@ -11,7 +11,7 @@ Prefer `scripts/arcane.py` for read-only checks. It handles auth, environment-na
 
 ## Configuration
 
-- Reads `ARCANE_URL` and `ARCANE_API_KEY` from the process env only. They live in Infisical (`prod`), so run the helper under `infisical run` from the homelab checkout: `cd ~/DEV/github/homelab && infisical run --env=prod -- python3 ~/.agents/skills/arcane/scripts/arcane.py health`. There is no `.env` file.
+- Reads `ARCANE_URL` and `ARCANE_AGENTS_API_KEY` (the Arcane key named `agents`) from the process env only. `ARCANE_API_KEY` belongs to the homelab site (`homelab-site` in Arcane): don't use it. They live in Infisical (`prod`), so run the helper under `infisical run` from the homelab checkout: `cd ~/DEV/github/homelab && infisical run --env=prod -- python3 ~/.agents/skills/arcane/scripts/arcane.py health`. There is no `.env` file.
 - The key is sent as `X-API-Key`. Never print, log, or embed the key in commands or files.
 - OpenAPI: `$ARCANE_URL/api/openapi.json`; interactive docs: `$ARCANE_URL/api/docs`.
 

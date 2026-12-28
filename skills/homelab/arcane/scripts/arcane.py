@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only Arcane API helper. ARCANE_URL and ARCANE_API_KEY come from the process env (Infisical)."""
+"""Read-only Arcane API helper. ARCANE_URL and ARCANE_AGENTS_API_KEY come from the process env (Infisical)."""
 
 import json
 import os
@@ -34,9 +34,9 @@ def format_ports(item):
 def main():
     config = load_config()
     base = (config.get("ARCANE_URL") or "").rstrip("/")
-    key = config.get("ARCANE_API_KEY")
+    key = config.get("ARCANE_AGENTS_API_KEY")
     if not base or not key:
-        sys.exit("ARCANE_URL and ARCANE_API_KEY must be set; run under `infisical run --env=prod --` from a proj checkout")
+        sys.exit("ARCANE_URL and ARCANE_AGENTS_API_KEY must be set; run under `infisical run --env=prod --` from the homelab checkout")
 
     def request(path, **params):
         url = base + "/api" + path
