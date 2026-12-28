@@ -4,7 +4,7 @@
 - Take each change all the way: build it, check it, open the PR, merge it, confirm it's live where I use it. The `pr` skill covers everything from the PR on. "Full stop" means leave the merge to me.
 - Leave these for me to merge: sign-in, payments, database schema or migrations, deleting data.
 - Do only what I asked. List other ideas at the end.
-- One change, one PR. If one ask has clearly separate parts, give each part to a subagent with its own PR, one subagent at a time, without asking me. Start the next part while the last PR's checks run, unless it touches the same files.
+- One change, one PR. If one ask has clearly separate parts, give each part to a subagent with its own PR, one subagent at a time (up to two at once on `t3os`), without asking me. Start the next part while the last PR's checks run, unless it touches the same files.
 - Run the checks that cover the change, and the full suite once at the end. Check more only for risky changes.
 - Compare the result with my mockup, screenshot or issue before saying it's done.
 - Ask only what you can't look up or safely decide, in one batch, with your recommendation first.
@@ -18,6 +18,7 @@
 - Schedule automations and recurring checks on `t3os` (always on), not this Mac, unless they need macOS.
 
 ## Tools
+- Build sites, apps and container images for the home servers on `t3os`, never on `anton`, which only runs the finished result. For a new one, follow `web/deploy/deploy.sh` in `homelab` (`t3os` is x64, `anton` is arm64).
 - Web pages: `ui-check` for screenshots, `ui-qa` for flows, otherwise `agent-browser`. No other browser tool.
 - UI work: load `design-workflow` first.
 - Ask before any write to an external service (sending, posting, DNS, Tailscale), except GitHub in `timblazing/*`.
