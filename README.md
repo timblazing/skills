@@ -9,7 +9,7 @@ Personal collection of reusable agent skills, minimal global rules, and shared C
 ```
 
 What `install.sh` does:
-- Symlinks every skill in `skills/` into `~/.agents/skills`, `~/.claude/skills`, and `~/.gemini/config/skills`, and prunes removed skills. Skills the Cloudflare plugin already gives Claude Code are left out of `~/.claude/skills`, so Claude doesn't load them twice; Gemini and Codex still get them.
+- Symlinks every skill in `skills/` into `~/.agents/skills`, `~/.claude/skills`, and `~/.gemini/config/skills`, and prunes removed skills.
 - Symlinks `config/AGENTS.md` to `~/.agents/AGENTS.md`, `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, and `~/.gemini/AGENTS.md`.
 - Symlinks the helpers in `bin/` into `~/.local/bin`. `mac-throttle <command>` runs a heavy command on at most half the cores, one at a time across the Mac.
 - Merges `config/claude/settings.json` into `~/.claude/settings.json` while keeping machine-local keys (`model`, `effortLevel`, `theme`, `outputStyle`).
@@ -22,7 +22,7 @@ To opt out of specific skills on a machine, list their names (one per line) in `
 - **Design:** `design-workflow` is the entry point for all UI work; it uses `extract-taste`, `create-design-md`, `find-references` ([ibelick/skills](https://github.com/ibelick/skills)) and `dithercn` ([dithercn.dev](https://dithercn.dev))
 - **Checking:** `ui-check` (screenshots), `ui-qa` (flows), `agent-browser`, `second-look` (fresh-eyes critique, on request), `deslop` ([cursor/plugins](https://github.com/cursor/plugins))
 - **Homelab:** `arcane`, `beszel`, `tailscale`
-- **Cloudflare:** `skills/cloudflare/*` (Claude Code gets these from the Cloudflare plugin instead)
+- **Cloudflare:** `skills/cloudflare/*`
 
 `pr` started from [tstack](https://github.com/t3dotgg/tstack). Vendored skills keep their upstream text; local changes are noted in the commit. Upstream licenses are in each group folder.
 
