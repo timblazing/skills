@@ -36,7 +36,7 @@ def main():
     base = (config.get("ARCANE_URL") or "").rstrip("/")
     key = config.get("ARCANE_AGENTS_API_KEY")
     if not base or not key:
-        sys.exit("ARCANE_URL and ARCANE_AGENTS_API_KEY must be set; run under `infisical run --env=prod --` from the homelab checkout")
+        sys.exit("ARCANE_URL and ARCANE_AGENTS_API_KEY must be set; run under `infisical run --env=prod --` from the home checkout")
 
     def request(path, **params):
         url = base + "/api" + path

@@ -5,7 +5,7 @@ description: Take a finished change from branch to live, covering the pull reque
 
 # PR
 
-Repos that work straight on `main` (homelab, photo-frame, skills) skip this: prove the change, push, and
+Repos that work straight on `main` (home, photo-frame, skills) skip this: prove the change, push, and
 deploy the way the repo says.
 
 ## 1. Prove it

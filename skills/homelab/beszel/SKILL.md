@@ -1,6 +1,6 @@
 ---
 name: beszel
-description: "Query Clay's Beszel monitoring (hardware, OS, disks, SMART, ZFS, containers, systemd services) for every homelab server. Use for health checks and keeping timblazing/homelab docs current."
+description: "Query Clay's Beszel monitoring (hardware, OS, disks, SMART, ZFS, containers, systemd services) for every homelab server. Use for health checks and keeping timblazing/home docs current."
 ---
 
 # Beszel (PocketBase REST API)
@@ -11,13 +11,13 @@ Prefer the helper script: it handles authentication, URL encoding, pagination, h
 
 ## Configuration
 
-- Reads `BESZEL_URL`, `BESZEL_EMAIL` (or `BESZEL_USERNAME`) and `BESZEL_PASSWORD` from the process env only. They live in Infisical (`prod`), so run the helper under `infisical run` from the homelab checkout: `cd ~/DEV/github/homelab && infisical run --env=prod -- python3 ~/.agents/skills/beszel/scripts/beszel.py health`. There is no `.env` file.
+- Reads `BESZEL_URL`, `BESZEL_EMAIL` (or `BESZEL_USERNAME`) and `BESZEL_PASSWORD` from the process env only. They live in Infisical (`prod`), so run the helper under `infisical run` from the home checkout: `cd ~/DEV/github/home && infisical run --env=prod -- python3 ~/.agents/skills/beszel/scripts/beszel.py health`. There is no `.env` file.
 - Signs in through PocketBase's `_superusers` collection, falling back to `users` (the account proj uses), and sends the token as `Authorization: Bearer <token>`.
 - Never print credentials or tokens. Stay read-only unless Clay explicitly asks for a change.
 
 ## Helper commands
 
-Run from `~/DEV/github/homelab` (for Infisical), prefixing each command with `infisical run --env=prod --`:
+Run from `~/DEV/github/home` (for Infisical), prefixing each command with `infisical run --env=prod --`:
 
 ```bash
 S=~/.agents/skills/beszel/scripts/beszel.py
@@ -36,7 +36,7 @@ Host arguments accept a case-insensitive exact name or an unambiguous substring.
 
 ## Keeping the homelab docs current
 
-The homelab's reference is [timblazing/homelab](https://github.com/timblazing/homelab) (`~/DEV/github/homelab`). Update it when hosts, disks, or services change:
+The homelab's reference is [timblazing/home](https://github.com/timblazing/home) (`~/DEV/github/home`). Update it when hosts, disks, or services change:
 
 | Doc | Command |
 |---|---|
@@ -62,7 +62,7 @@ Field names are compact and internal to Beszel, so re-check the live schema afte
 
 ## Direct PocketBase access
 
-Inside `infisical run --env=prod -- zsh` (from `~/DEV/github/homelab`), so the variables are set:
+Inside `infisical run --env=prod -- zsh` (from `~/DEV/github/home`), so the variables are set:
 
 ```bash
 TOKEN=$(curl -fsS -X POST "$BESZEL_URL/api/collections/_superusers/auth-with-password" \

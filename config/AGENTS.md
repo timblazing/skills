@@ -18,13 +18,13 @@
 - Schedule automations and recurring checks on `t3os` (always on), not this Mac, unless they need macOS.
 
 ## Tools
-- Build sites, apps and container images for the home servers on `t3os`, never on `anton`, which only runs the finished result. For a new one, follow `web/deploy/deploy.sh` in `homelab` (`t3os` is x64, `anton` is arm64).
+- Build sites, apps and container images for the home servers on `t3os`, never on `anton`, which only runs the finished result. For a new one, follow `web/deploy/deploy.sh` in `home` (`t3os` is x64, `anton` is arm64).
 - Web pages: `ui-check` for screenshots, `ui-qa` for flows, otherwise `agent-browser`. No other browser tool.
 - UI work: load `design-workflow` first.
 - Ask before any write to an external service (sending, posting, DNS, Tailscale), except GitHub in `timblazing/*`.
-- MCP servers live in T3 Code (Settings → Tools), on the Mac, `anton` and `t3os` separately: Context7, Doop, Screenrove, Shoogle and UI Skills in every project, Home Assistant only in `homelab`. Add or change one on all three machines.
+- MCP servers live in T3 Code (Settings → Tools), on the Mac, `anton` and `t3os` separately: Context7, Doop, Screenrove, Shoogle and UI Skills in every project, Home Assistant only in `home`. Add or change one on all three machines.
 - No MCP server for GitHub (`gh`) or Greptile (the `pr` skill's PR comment).
-- Cloudflare: `cf`, or Wrangler when the project has a config for it. Tailnet: the `tailscale` skill. Homelab docs: `~/DEV/github/homelab`.
+- Cloudflare: `cf`, or Wrangler when the project has a config for it. Tailnet: the `tailscale` skill. Homelab docs: `~/DEV/github/home`.
 
 ## Replies
 - Start with the result. A few plain sentences, non-technical, no file paths or code unless I ask.
