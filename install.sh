@@ -17,7 +17,7 @@ gemini="$HOME/.gemini/config/skills"
 skip_file="${XDG_CONFIG_HOME:-$HOME/.config}/agent-skills/skip"
 backup="$HOME/.agents/backups/$(date +%Y%m%d-%H%M%S)"
 
-mkdir -p "$agents" "$claude" "$gemini" "$HOME/.codex" "$HOME/.gemini"
+mkdir -p "$agents" "$claude" "$gemini" "$HOME/.codex" "$HOME/.gemini" "$HOME/.pi/agent"
 
 skipped() { [[ -f "$skip_file" ]] && grep -qxF "$1" "$skip_file"; }
 
@@ -54,7 +54,7 @@ for p in "$agents"/* "$claude"/* "$gemini"/*; do
   [[ -L "$p" && ! -e "$p" ]] && rm "$p" && echo "  pruned $p"
 done
 
-# Shared minimal AGENTS.md across Claude Code, Codex, and Antigravity.
+# Shared minimal AGENTS.md across Claude Code, Codex, Antigravity, and Pi.
 link "$repo/config/AGENTS.md" "$HOME/.agents/AGENTS.md" config
 link "../.agents/AGENTS.md" "$HOME/.claude/CLAUDE.md" config
 link "../.agents/AGENTS.md" "$HOME/.gemini/AGENTS.md" config
@@ -62,6 +62,7 @@ if [[ -f "$HOME/.codex/AGENTS.md" && ! -L "$HOME/.codex/AGENTS.md" ]] && head -n
   rm "$HOME/.codex/AGENTS.md"
 fi
 link "../.agents/AGENTS.md" "$HOME/.codex/AGENTS.md" config
+link "../../.agents/AGENTS.md" "$HOME/.pi/agent/AGENTS.md" config
 
 # Command-line helpers.
 mkdir -p "$HOME/.local/bin"
