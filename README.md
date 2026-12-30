@@ -19,7 +19,7 @@ To opt out of specific skills on a machine, list their names (one per line) in `
 ## Included skills
 
 - **Workflow:** `pr` (branch to live: PR, risk, Greptile review, merge, deploy; also "full send" and "full stop"), `next-up` (what to work on next, getting issues agent-ready)
-- **Design:** `design-workflow` is the entry point for all UI work; it uses `extract-taste`, `create-design-md`, `find-references` ([ibelick/skills](https://github.com/ibelick/skills)) , `dithercn` ([dithercn.dev](https://dithercn.dev)) and `devl` ([devl.dev](https://devl.dev))
+- **Design:** `design-workflow` is the entry point for all UI work; it uses `extract-taste`, `create-design-md`, `find-references` ([ibelick/skills](https://github.com/ibelick/skills)), `dithercn` ([dithercn.dev](https://dithercn.dev)) and `devl` ([devl.dev](https://devl.dev))
 - **Checking:** `ui-check` (screenshots), `ui-qa` (flows), `agent-browser`, `second-look` (fresh-eyes critique, on request), `deslop` ([cursor/plugins](https://github.com/cursor/plugins))
 - **Homelab:** `arcane`, `beszel`, `tailscale`
 - **Cloudflare:** `skills/cloudflare/*`
