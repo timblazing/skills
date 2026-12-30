@@ -120,7 +120,7 @@ Match what is already there; don't invent a direction. Load the one narrow skill
 | Design system canvas, iteration, comments, versions | Doop |
 | Write the system into the repo | `create-design-md` |
 | Fresh-eyes check, "make it better" | `second-look`, when Clay asks |
-| Ready-made React pieces on coss ui, in a project that uses it | `devl`, where installed; the project's system still sets the look |
+| Ready-made React pieces on coss ui, in a project that uses it | `devl`; the project's system still sets the look |
 | Ready-made shadcn components or blocks across community registries | Shoogle MCP (`search_registry_items`, `search_registry_items_scoped`); pull in and restyle to the project's system |
 | Dithered backgrounds, charts, fills, text or images (React 19, Tailwind v4, shadcn) | `dithercn`; the project's system still sets the look and tokens |
 | Screenshots / clicking through flows | `ui-check` / `ui-qa` |

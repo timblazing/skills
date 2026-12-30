@@ -12,7 +12,7 @@ Prefer the helper script: it handles authentication, URL encoding, pagination, h
 ## Configuration
 
 - Reads `BESZEL_URL`, `BESZEL_EMAIL` (or `BESZEL_USERNAME`) and `BESZEL_PASSWORD` from the process env only. They live in Infisical (`prod`), so run the helper under `infisical run` from the home checkout: `cd ~/DEV/github/home && infisical run --env=prod -- python3 ~/.agents/skills/beszel/scripts/beszel.py health`. There is no `.env` file.
-- Signs in through PocketBase's `_superusers` collection, falling back to `users` (the account proj uses), and sends the token as `Authorization: Bearer <token>`.
+- Signs in through PocketBase's `_superusers` collection, falling back to `users` (the account the home site uses), and sends the token as `Authorization: Bearer <token>`.
 - Never print credentials or tokens. Stay read-only unless Clay explicitly asks for a change.
 
 ## Helper commands
@@ -88,4 +88,4 @@ PocketBase record filtering/pagination: https://pocketbase.io/docs/api-records
 - `NumErrLogEntries`, unsafe shutdowns, and ATA CRC/command timeouts are cumulative; a current increase is more meaningful than one absolute reading.
 - The main `d`/`du`/`dp` fields describe the primary filesystem; configured extra filesystems are under `efs`.
 - HTTP, not HTTPS; TLS to this endpoint fails.
-- A superuser signs in through `_superusers`; proj's `BESZEL_EMAIL` account is a regular user and signs in through `users` (swap the collection in the direct call above).
+- A superuser signs in through `_superusers`; the home site's `BESZEL_EMAIL` account is a regular user and signs in through `users` (swap the collection in the direct call above).
