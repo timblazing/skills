@@ -9,6 +9,9 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
+// Left out on purpose: these models work under an orchestrator that has it, and a mistake could take a site down.
+const BLOCKED = new Set(["cloudflare"]);
+
 const DEFAULT_SECONDS = 60;
 const BUILD_SECONDS = 600;
 const MAX_SECONDS = 1800;
@@ -91,7 +94,7 @@ export default async function (pi: ExtensionAPI) {
   const authorization = `Bearer ${token}`;
   await Promise.all(
     Object.entries(servers).map(async ([name, { enabled, transport }]) => {
-      if (enabled === false) return;
+      if (enabled === false || BLOCKED.has(name)) return;
       const exposure = "deferred" as const;
       if (transport.type === "stdio") {
         // Secrets in env stay in T3 Code, so a server that needs them can't start here.
