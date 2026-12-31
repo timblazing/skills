@@ -35,4 +35,4 @@ Check the [response and streaming rules](https://developers.cloudflare.com/cloud
 
 - [cloudflare-one](../cloudflare-one/SKILL.md): Gateway policy design, traffic paths, identity, TLS, and rollout.
 - [workers-best-practices](../workers-best-practices/SKILL.md): streaming, bindings, generated environment types, background work, observability, and runtime tests.
-- [CLI selection](../cloudflare/SKILL.md#choose-the-cli): choose the existing `cf-cli` or `wrangler` skill for project setup and deployment.
+- [CLI selection](../cloudflare/SKILL.md#choose-the-cli): use the `wrangler` skill for project setup and deployment.

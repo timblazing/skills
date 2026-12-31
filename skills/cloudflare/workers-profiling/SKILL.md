@@ -19,9 +19,7 @@ Workers and Durable Objects profiling works.
 3. For a Durable Object, also confirm its owning Worker, namespace, and instance.
 4. Choose CPU or heap profiling from the current guide's supported types and meanings.
 
-Where possible, use the [`cf` CLI](https://developers.cloudflare.com/cf/index.md) to capture profiles. If the user requests `cf`, inspect the installed version's command help and schema where available.
-
-If `cf` isn't available, consider prompting the user whether they would like to install it.
+Capture profiles through the Cloudflare MCP server or Wrangler. Clay removed the `cf` CLI: don't install it.
 
 
 The profiling API will return a pprof file which you can analyze directly, or using appropriate tools like Go's `pprof` utility.

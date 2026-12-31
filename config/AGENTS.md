@@ -36,7 +36,7 @@
 - Ask before any write to an external service (sending, posting, DNS, Tailscale), except GitHub in `timblazing/*`.
 - MCP servers live in T3 Code (Settings → Tools), on the Mac, `anton` and `t3os` separately: Cloudflare, Context7, Doop, Screenrove, Shoogle, Sidetone and UI Skills in every project, Home Assistant only in `home`. Add or change one on all three machines. Pi (DeepSeek, MiniMax) gets T3 Code's servers and sign-ins too, except Home Assistant and Cloudflare (tools and commands are blocked on purpose: leave Cloudflare work to the orchestrator); don't add servers to Pi itself. Its Screenrove key is in `~/.pi/agent/screenrove.key`.
 - No MCP server for GitHub (`gh`) or Greptile (the `pr` skill's PR comment).
-- Cloudflare: Cloudflare MCP for account/API queries; `cf` (or Wrangler when the project has a config for it) for local dev and deploys. Tailnet: the `tailscale` skill. Sidetone: the Sidetone MCP (no CLI). Homelab docs: `~/DEV/github/home`.
+- Cloudflare: Cloudflare MCP for account, DNS and API work; Wrangler from the project's own packages for local dev and deploys. The `cf` CLI was removed on purpose: don't install it. Tailnet: the `tailscale` skill. Sidetone: the Sidetone MCP (no CLI). Homelab docs: `~/DEV/github/home`.
 
 ## Replies
 - Start with the result. A few plain sentences, non-technical, no file paths or code unless I ask.
