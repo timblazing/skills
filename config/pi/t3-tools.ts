@@ -3,7 +3,7 @@
 //    needs no server list or sign-ins of its own. T3 Code hands Pi threads the gateway address and a key for that
 //    thread; it just doesn't list the servers. Relies on T3 Code's /mcp/up/<name> route, which isn't documented.
 //    If T3 Code starts passing servers to Pi itself, delete this half.
-// 2. Puts a time limit on every shell command that doesn't set one.
+// 2. Puts a time limit on every shell command that doesn't set one, and blocks Cloudflare commands.
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -15,11 +15,18 @@ const BLOCKED = new Set(["cloudflare"]);
 const DEFAULT_SECONDS = 60;
 const BUILD_SECONDS = 600;
 const MAX_SECONDS = 1800;
-// Only where a command starts, so searching for "docker" doesn't count as a build.
+// Where a command starts, so searching for "docker" doesn't count as running it.
+const START = String.raw`(?:^|[;&|(\n\x60]|\b(?:env|sudo|time|exec|then|do|else|xargs)\s|\s--\s)\s*(?:\w+=\S*\s+)*(?:timeout\s+\S+\s+)?`;
 const BUILD = new RegExp(
-  String.raw`(?:^|[;&|(\n]|\b(?:env|sudo|time|exec)\s|\s--\s)\s*(?:\w+=\S*\s+)*(?:timeout\s+\S+\s+)?` +
+  START +
     String.raw`(?:(?:pnpm|npm|yarn|bun|npx|vp|cargo|make|docker|xcodebuild|mac-throttle|vitest|jest|playwright|pytest|tsc|eslint|oxlint)\b` +
     String.raw`|node\s+--test\b|go\s+(?:build|test)\b|(?:bash\s+)?\S*(?:gradlew?|deploy\.sh|install\.sh)\b)`,
+);
+// Catches accidents, not every route: a project's own deploy script can still call these.
+const CLOUDFLARE = new RegExp(
+  START +
+    String.raw`(?:(?:npx|bunx|pnpx|vpx|(?:pnpm|yarn|npm|bun|vp)\s+(?:exec|dlx|x|run))\s+(?:-\S+\s+)*)?(?:pnpm\s+|yarn\s+)?["']?(?:\S*\/)?(?:cf|wrangler|cloudflared)(?:@\S+)?["']?(?=\s|$|[;&|)])` +
+    String.raw`|api\.cloudflare\.com|\.config\/cloudflare\/|\.wrangler\/config`,
 );
 
 type Transport = {
@@ -72,6 +79,11 @@ export default async function (pi: ExtensionAPI) {
   pi.on("tool_call", (event) => {
     if (event.toolName !== "bash") return;
     const input = event.input as { command: string; timeout?: number };
+    if (CLOUDFLARE.test(input.command))
+      return {
+        block: true,
+        reason: "Cloudflare is blocked for this model. Don't work around it: report what's needed to the orchestrator or Clay.",
+      };
     const fallback = BUILD.test(input.command) ? BUILD_SECONDS : DEFAULT_SECONDS;
     input.timeout = Math.min(input.timeout && input.timeout > 0 ? input.timeout : fallback, MAX_SECONDS);
   });
