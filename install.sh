@@ -64,6 +64,10 @@ fi
 link "../.agents/AGENTS.md" "$HOME/.codex/AGENTS.md" config
 link "../../.agents/AGENTS.md" "$HOME/.pi/agent/AGENTS.md" config
 
+# Pi extension: T3 Code's MCP servers and a time limit on shell commands.
+mkdir -p "$HOME/.pi/agent/extensions"
+link "$repo/config/pi/t3-tools.ts" "$HOME/.pi/agent/extensions/t3-tools.ts" config
+
 # Command-line helpers.
 mkdir -p "$HOME/.local/bin"
 for tool in "$repo"/bin/*; do

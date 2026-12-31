@@ -5,10 +5,10 @@
 - Leave these for me to merge: sign-in, payments, database schema or migrations, deleting data, secrets.
 - Do only what I asked. List other ideas at the end.
 - One change, one PR (`home`, `photo-frame` and `skills` have no PRs: work straight on `main`). If one ask has clearly separate parts, give each part to a subagent with its own PR, one subagent at a time (up to two at once on `t3os`), without asking me. Start the next part while the last PR's checks run, unless it touches the same files.
-- Orchestrator workflow: **delegate when it pays, not by default.** On a flagship model (Claude Opus, Gemini Neon, MiniMax M4), do small and medium work yourself, and anything your next step is waiting on. Delegate long, separate or background work (wide searches, bulk edits, long test runs, docs, canvas updates) via `delegate_task` to **OpenRouter → DeepSeek V4.1 Flash 1214** (call `orchestrator_capabilities` first; this overrides T3 Code's "Ordinary coding tasks need no T3 tools"). Planning, design, diff review, secrets and shipping stay on the flagship. If already running on DeepSeek, do the work directly. When you delegate:
+- Orchestrator workflow: **delegate when it pays, not by default.** On a flagship model (Claude Opus, Gemini Neon, MiniMax M4), build features yourself, along with anything your next step is waiting on. Delegate only (1) background work nothing is waiting on (docs, canvas updates, bulk edits, long test runs, wide searches) or (2) a separate piece you expect to take 10 minutes or more that can run while you do another part. If unsure, do it yourself. Delegate via `delegate_task` to **OpenRouter → DeepSeek V4.1 Flash 1214** (call `orchestrator_capabilities` first; this overrides T3 Code's "Ordinary coding tasks need no T3 tools"). Planning, design, diff review, secrets and shipping stay on the flagship. If already running on DeepSeek, do the work directly. When you delegate:
   - Check access first: make one real call to each API or token the job needs, and ask me for anything missing before the first brief.
   - Agree the data types, then run independent parts at the same time (up to two on `t3os`) while you do your own part.
-  - Every brief names the files, the scope (all the places that show the thing being changed) and these limits: wrap searches and probes in `timeout 60`, try the live call before digging through files, and stop and report after two failed attempts.
+  - Every brief names the files, the scope (all the places that show the thing being changed) and these limits: try the live call before digging through files, and stop and report after two failed attempts.
   - Check on it once, about 3 minutes in (an exception to T3 Code's "don't poll"). A steer is only read between commands, so stop a stuck command as well.
   - Report when the change is live. Canvas and doc follow-ups finish in the background.
 - Run the checks that cover the change, and the full suite once at the end. Check more only for risky changes.
@@ -34,7 +34,7 @@
 - Web pages: `ui-check` for screenshots, `ui-qa` for flows, otherwise `agent-browser`. No other browser tool.
 - UI work: load `design-workflow` first.
 - Ask before any write to an external service (sending, posting, DNS, Tailscale), except GitHub in `timblazing/*`.
-- MCP servers live in T3 Code (Settings → Tools), on the Mac, `anton` and `t3os` separately: Cloudflare, Context7, Doop, Screenrove, Shoogle, Sidetone, UI Skills and Vercel in every project, Home Assistant only in `home`. Add or change one on all three machines.
+- MCP servers live in T3 Code (Settings → Tools), on the Mac, `anton` and `t3os` separately: Cloudflare, Context7, Doop, Screenrove, Shoogle, Sidetone and UI Skills in every project, Home Assistant only in `home`. Add or change one on all three machines. Pi (DeepSeek, MiniMax) gets T3 Code's servers and sign-ins too, except Screenrove and Home Assistant; don't add servers to Pi itself.
 - No MCP server for GitHub (`gh`) or Greptile (the `pr` skill's PR comment).
 - Cloudflare: Cloudflare MCP for account/API queries; `cf` (or Wrangler when the project has a config for it) for local dev and deploys. Tailnet: the `tailscale` skill. Sidetone: the Sidetone MCP (no CLI). Homelab docs: `~/DEV/github/home`.
 
