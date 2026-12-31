@@ -34,7 +34,7 @@
 - Web pages: `ui-check` for screenshots, `ui-qa` for flows, otherwise `agent-browser`. No other browser tool.
 - UI work: load `design-workflow` first.
 - Ask before any write to an external service (sending, posting, DNS, Tailscale), except GitHub in `timblazing/*`.
-- MCP servers live in T3 Code (Settings → Tools), on the Mac, `anton` and `t3os` separately: Cloudflare, Context7, Doop, Screenrove, Shoogle, Sidetone and UI Skills in every project, Home Assistant only in `home`. Add or change one on all three machines. Pi (DeepSeek, MiniMax) gets T3 Code's servers and sign-ins too, except Screenrove and Home Assistant; don't add servers to Pi itself.
+- MCP servers live in T3 Code (Settings → Tools), on the Mac, `anton` and `t3os` separately: Cloudflare, Context7, Doop, Screenrove, Shoogle, Sidetone and UI Skills in every project, Home Assistant only in `home`. Add or change one on all three machines. Pi (DeepSeek, MiniMax) gets T3 Code's servers and sign-ins too, except Home Assistant; don't add servers to Pi itself. Its Screenrove key is in `~/.pi/agent/screenrove.key`.
 - No MCP server for GitHub (`gh`) or Greptile (the `pr` skill's PR comment).
 - Cloudflare: Cloudflare MCP for account/API queries; `cf` (or Wrangler when the project has a config for it) for local dev and deploys. Tailnet: the `tailscale` skill. Sidetone: the Sidetone MCP (no CLI). Homelab docs: `~/DEV/github/home`.
 

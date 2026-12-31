@@ -28,6 +28,14 @@ type Transport = {
   env?: unknown[];
 };
 
+function readKey(name: string): string | undefined {
+  try {
+    return readFileSync(join(homedir(), ".pi/agent", `${name}.key`), "utf8").trim() || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** "gateway" when T3 Code holds a sign-in for this server, "direct" when it doesn't, undefined when T3 Code can't be reached. */
 async function route(url: string, authorization: string): Promise<"gateway" | "direct" | undefined> {
   try {
@@ -94,9 +102,16 @@ export default async function (pi: ExtensionAPI) {
       const url = `${endpoint}/up/${name}`;
       const via = await route(url, authorization);
       if (via === "gateway") pi.registerMcpServer(name, { url, headers: { Authorization: authorization }, exposure });
-      // Same for secret headers (Screenrove).
-      else if (via === "direct" && transport.url && !transport.headers?.length)
-        pi.registerMcpServer(name, { url: transport.url, exposure });
+      else if (via === "direct" && transport.url) {
+        // T3 Code keeps secret headers to itself, so an API key comes from ~/.pi/agent/<name>.key (Screenrove).
+        const key = transport.headers?.length ? readKey(name) : undefined;
+        if (transport.headers?.length && !key) return;
+        pi.registerMcpServer(name, {
+          url: transport.url,
+          ...(key ? { headers: { Authorization: `Bearer ${key}` } } : {}),
+          exposure,
+        });
+      }
     }),
   );
 }
